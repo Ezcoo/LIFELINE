@@ -1,0 +1,65 @@
+// Append to initServer.sqf only in an isolated test build.
+[] spawn {
+    waitUntil {sleep 0.1; time > 0.5};
+    LL_bedCount = 1;
+    LL_recoveryTime = 4;
+    private _med = (createGroup west) createUnit ["B_medic_F",[1606,5303,0],[],0,"CAN_COLLIDE"];
+    _med disableAI "PATH";
+    _med setUnitTrait ["Medic",true];
+    _med addItem "FirstAidKit";
+    private _truck = LL_fleet select 0;
+    private _heli = LL_fleet select 1;
+    private _check = {diag_log format ["LLTEST %1 %2",["FAIL","PASS"] select (_this select 0),_this select 1]};
+    diag_log format ["LLTEST UI %1 %2",isClass (missionConfigFile >> "LL_Dispatch"),["RscText","RscButton","RscListbox"] apply {isClass (configFile >> _x)}];
+    [_med,"drill"] call LL_fnc_handle;
+    sleep 0.5;
+    [_med,"request",1] call LL_fnc_handle;
+    [_med,"assign",1,_heli] call LL_fnc_handle;
+    [_med,"assign",1,_truck] call LL_fnc_handle;
+    [(LL_board select 0 select 0 select 12 select 1) == _heli,"double assignment blocked"] call _check;
+    [_med,"release",1,_heli] call LL_fnc_handle;
+    private _free = _truck emptyPositions "Cargo";
+    [_med,"assign",1,_truck] call LL_fnc_handle;
+    private _body = LL_cases select 0 select 0;
+    sleep 3;
+    private _pose = animationState _body;
+    private _samePose = {
+        alive _body && {_body == (LL_cases select 0 select 0)} &&
+        {lifeState _body == "INCAPACITATED"} && {animationState _body == _pose}
+    };
+    diag_log format ["LLTEST initial pose %1 %2",_pose,lifeState _body];
+    [_med,"examine",1] call LL_fnc_handle;
+    sleep 0.4;
+    [call _samePose,"pose after examination"] call _check;
+    [_med,"bandage",1] call LL_fnc_handle;
+    sleep 0.4;
+    [call _samePose,"pose after bandaging"] call _check;
+    [_med,"convert",1] call LL_fnc_handle;
+    sleep 0.5;
+    [call _samePose,"pose after handoff"] call _check;
+    [([_truck,LL_cases,-1] call LL_fnc_seats) == _free-1,"reservation survives handoff"] call _check;
+    [_med,"load",1,_truck] call LL_fnc_handle;
+    sleep 0.5;
+    [vehicle (LL_cases select 0 select 0) == _truck,"assigned loading"] call _check;
+    [([_truck,LL_cases,-1] call LL_fnc_seats) == _free-1,"seat counted once"] call _check;
+    [_med,"drill"] call LL_fnc_handle;
+    [_med,"examine",2] call LL_fnc_handle;
+    [_med,"airway",2] call LL_fnc_handle;
+    [_med,"convert",2] call LL_fnc_handle;
+    [count (LL_cases select 1 select 12) == 3,"automatic request"] call _check;
+    _truck setPosATL LL_hospital;
+    _med setPosATL [1708,5700,0];
+    (LL_cases select 1 select 0) setPosATL [1708,5702,0];
+    sleep 2;
+    [_med,"unload",1,_truck] call LL_fnc_handle;
+    [isNull (LL_cases select 0 select 12 select 1),"unload releases asset"] call _check;
+    [_med,"admit",1] call LL_fnc_handle;
+    [_med,"admit",2] call LL_fnc_handle;
+    [count LL_beds == 1 && {count LL_cases == 1} && {LL_board select 3 == 10} && {LL_saved == 0},"capacity and deferred ticket"] call _check;
+    sleep 5;
+    [_med,"admit",2] call LL_fnc_handle;
+    [_med,"admit",2] call LL_fnc_handle;
+    [count LL_cases == 0 && {LL_saved == 1} && {count LL_beds == 1},"waiting patient admitted"] call _check;
+    sleep 5;
+    [LL_saved == 2 && {LL_board select 3 == 12} && {count LL_beds == 0},"exactly two refunds"] call _check;
+};

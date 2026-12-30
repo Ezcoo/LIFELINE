@@ -1,16 +1,31 @@
 // Standalone uncompressed Arma mission PBO writer and round-trip verifier. Node 18+.
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
-const root = path.join(__dirname, ".."), name = "LIFELINE_01.Stratis";
+const root = path.join(__dirname, "..");
+const version = process.argv[2] || "01";
+if (!["01","02","021","022","023","03","04","05"].includes(version)) throw Error("Use 01, 02, 021, 022, 023, 03, 04 or 05");
+const name = "LIFELINE_" + version + ".Stratis";
 const src = path.join(root,name);
 function collect(dir) {
   return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>{
     const f=path.join(dir,e.name);
     if(e.isDirectory()) return collect(f);
-    if(!e.isFile() || !/\.(sqf|sqm|ext|hpp)$/i.test(f)) return [];
+    if(!e.isFile() || !/\.(sqf|sqm|ext|hpp|ogg|jpg)$/i.test(f)) return [];
     return [{key:path.relative(src,f).replaceAll("/","\\").toLowerCase(),data:fs.readFileSync(f)}];
   });
 }
 const files=collect(src).sort((a,b)=>a.key.localeCompare(b.key));
+if(["021","022","023","03","04","05"].includes(version)) {
+  const cues=["alert","charge","confirm","pulse"];
+  if(["023","03","04","05"].includes(version)) cues.push("ready");
+  if(version==="05") {
+    cues.push("beat");
+    if(!files.some(f=>f.key==="body.jpg" && f.data.readUInt16BE()===0xffd8)) throw Error("Missing body diagram");
+  }
+  for(const cue of cues) {
+    const sound=files.find(f=>f.key==="sfx\\"+cue+".ogg");
+    if(!sound || sound.data.toString("ascii",0,4)!=="OggS") throw Error("Missing audio: "+cue);
+  }
+}
 if (!files.some(f=>f.key==="mission.sqm")||new Set(files.map(f=>f.key)).size!==files.length) throw Error("Mission paths");
 const headers=files.map(({key,data})=>{
   const h=Buffer.alloc(21+Buffer.byteLength(key));

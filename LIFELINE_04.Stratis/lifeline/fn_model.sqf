@@ -1,0 +1,24 @@
+// Server-private. All coefficients are fictional game balance values.
+params ["_id","_body","_phase","_name","_arrest","_zone"];
+private _primary = switch (_zone) do {
+    case 0: {selectRandom [0,0,1]};
+    case 1: {selectRandom [2,4]};
+    case 2: {selectRandom [1,3]};
+    default {floor random 6};
+};
+private _inj = [0,0,0,0,0,0];
+_inj set [_primary,0.55 + random 0.45];
+if (random 1 < 0.68) then {_inj set [(_primary+1+floor random 5) mod 6,0.3 + random 0.45]};
+if (_arrest) then {_inj = [0.45,0,0,0,0,0]};
+private _m = createHashMapFromArray [
+    ["inj",_inj],["start",serverTime],["history",[]],["trace",[]],["lastTrace",-100],
+    ["volume",92-random 8],["oxygen",94-random 5],["temp",36.7-(_inj select 5)*2],
+    ["pain",40+random 30],["reserve",if (_arrest) then {60} else {90}],
+    ["dressing",1],["tour",-1],["seal",0],["airway",0],["warm",0],
+    ["gas",0],["vent",0],["drug",0],["cpr",0],["fluid",0],["blood",0],
+    ["dilution",0],["rhythm",if (_arrest) then {"VF"} else {"SINUS"}]
+];
+// Public sample = [measurement time,exam,readings,previous,live,log,triage,exam time].
+private _row = [_body,_id,_phase,serverTime,false,_name,[-1,[],[],[],false,[],0,-1],false,_arrest,false,[objNull,""],[objNull,0],[],_m];
+[_row,0,serverTime] call LL_fnc_step;
+_row

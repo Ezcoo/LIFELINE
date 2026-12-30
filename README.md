@@ -1,4 +1,16 @@
-# LIFELINE v0.1
+# LIFELINE
+
+**LIFELINE 0.5 - Stratis** adds an interactive body map, live monitor and defibrillator tabs. Start with the [field instruments guide](FIELD-GUIDE-05.md). Build with `node tools/pack.cjs 05` and install `LIFELINE_05.Stratis.pbo` in Arma 3's `MPMissions` folder.
+
+## Earlier versions
+
+**LIFELINE 0.4 - Stratis** introduces a shared patient chart, hidden injuries, evolving vitals, manual triage and training debriefs. See the [v0.4 field guide](FIELD-GUIDE-04.md). Build with `node tools/pack.cjs 04` and install `LIFELINE_04.Stratis.pbo` in Arma 3's `MPMissions` folder. This is a fictional simulation for gameplay.
+
+Choose **LIFELINE 0.3 - Stratis** for the vanilla MEDEVAC dispatch drill. Open dispatch with **Ctrl + Shift + D** or the scroll menu. Follow the [v0.3 field guide](FIELD-GUIDE-03.md) for transport assignments, bed capacity and testing. Build with `node tools/pack.cjs 03`. Copy `LIFELINE_03.Stratis.pbo` into Arma 3's `MPMissions` folder.
+
+The [v0.2 field guide](FIELD-GUIDE-02.md) covers medical controls and the previous drill. Build v0.2.3 with `node tools/pack.cjs 023`. Earlier builds remain available as `022`, `021`, `02` and `01`. The default is still v0.1.
+
+## Original v0.1 mission
 
 Vanilla Arma 3 multiplayer training mission for one to six BLUFOR players. The mission includes all scripts. No addons, DLC vehicles or external runtime are required. The drill repeats until the host ends the mission.
 

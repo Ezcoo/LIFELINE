@@ -1,0 +1,73 @@
+// Advance one short simulation interval. Never use an expiry timer for survival.
+params ["_r","_dt","_now"];
+private _m = _r select 13;
+(_m get "inj") params ["_ext","_hidden","_obstruction","_chest","_head","_cold"];
+private _volume = _m get "volume";
+private _o = _m get "oxygen";
+private _t = _m get "temp";
+private _pain = _m get "pain";
+private _reserve = _m get "reserve";
+private _arrest = _r select 8;
+private _tour = _m get "tour";
+private _prolonged = _tour >= 0 && {_now-_tour > 100};
+private _external = _ext * (_m get "dressing") * ([1,0] select (_tour >= 0));
+private _loss = (_external*0.36 + _hidden*0.23) * (1 + (0 max (35-_t))*0.16);
+private _fluid = (_m get "fluid") min (_dt*1.1);
+private _blood = (_m get "blood") min (_dt*0.8);
+_m set ["fluid",(_m get "fluid")-_fluid];
+_m set ["blood",(_m get "blood")-_blood];
+_volume = 0 max (115 min (_volume - _loss*_dt + _fluid + _blood));
+private _dilution = 0 max ((_m get "dilution")+_fluid*0.26-_blood*0.35);
+_m set ["dilution",_dilution];
+private _warm = _m get "warm";
+_t = 29 max (37 min (_t+_dt*(0.016*_warm-(1-_warm)*(0.0015+_cold*0.027+_loss*0.01))));
+private _drug = 0 max ((_m get "drug")-_dt*0.009);
+_m set ["drug",_drug];
+_pain = 0 max (100 min (_pain+_dt*(0.028+0.12*([0,1] select _prolonged)-0.58*_drug)));
+private _air = _obstruction*(1-0.88*(_m get "airway"));
+private _lung = _chest*(1-0.82*(_m get "seal"));
+private _gas = [0,1] select ((_m get "gas") > _now);
+private _vent = [0,1] select ((_m get "vent") > _now);
+private _compress = (_m get "cpr") > _now;
+private _drive = _air*46 + _lung*41 + _head*18 + _drug*10;
+private _target = 99 - _drive + _gas*16*(1-_air*0.8) + _vent*24 - (0 max (65-_volume))*0.33;
+if (_arrest) then {_target = _target - ([65,16] select _compress)};
+_o = 0 max (100 min (_o+_dt*((-0.78 max (1.25 min ((_target-_o)*0.065))))));
+private _debt = (0 max (100-_volume)) + _dilution;
+private _hypoxia = 0 max (96-_o);
+private _chill = 0 max (36-_t);
+private _hr = round (74+_debt*1.12+_pain*0.31+_hypoxia*0.68-_chill*6-_drug*8);
+private _bp = round (0 max (119-_debt*1.15-_chill*4-_drug*9+_pain*0.1));
+private _rr = round (2 max (14+_hypoxia*0.4+_pain*0.09+_debt*0.14-_drug*7-_head*8));
+private _stress = (0 max (88-_o))*0.049 + (0 max (87-_bp))*0.034 + _chill*0.12 + _head*0.42 + ([0,0.24] select _prolonged);
+if (_arrest) then {
+    _reserve = _reserve - _dt*(([1.04,0.18] select _compress)+_stress*0.19);
+} else {
+    _reserve = (100 min (_reserve+_dt*(0.24-_stress)));
+    if (_reserve <= 28 || {_bp < 45} || {_o < 48} || {_t < 31}) then {
+        _arrest = true;
+        _m set ["rhythm",if (_bp < 55 || {_o < 58}) then {"PEA"} else {"VF"}];
+    };
+};
+if (_arrest && {_m get "rhythm" == "PEA"} && {_compress} && {_bp > 64} && {_o > 68} && {_t > 32}) then {
+    _arrest = false;
+    _reserve = _reserve max 43;
+    _m set ["rhythm","SINUS"];
+};
+if (_arrest) then {_hr = 0; _bp = 0; _rr = 0};
+_m set ["volume",_volume];
+_m set ["oxygen",_o];
+_m set ["temp",_t];
+_m set ["pain",_pain];
+_m set ["reserve",_reserve];
+_m set ["external",_external];
+_m set ["vitals",[_hr,round _o,_bp,round (_bp*0.64),_rr,_t toFixed 1,_m get "rhythm"]];
+_r set [8,_arrest];
+_r set [4,!_arrest && {_bp >= 88} && {_o >= 90} && {_reserve > 55} && {_loss < 0.04} && {_head < 0.35} && {_t >= 35} && {_stress < 0.24} && {_drive < 9} && {_tour < 0} && {_cold < 0.3 || {_warm > 0}}];
+if (_now-(_m get "lastTrace") >= 10) then {
+    _m set ["lastTrace",_now];
+    private _trace = _m get "trace";
+    _trace pushBack format ["+%1s    %2    HR %3    O2 %4    BP %5    RR %6    T %7    Reserve %8",round (_now-(_m get "start")),_m get "rhythm",_hr,round _o,_bp,_rr,_t toFixed 1,round _reserve];
+    if (count _trace > 60) then {_trace deleteAt 1};
+};
+_reserve > 0

@@ -1,0 +1,41 @@
+if (!isServer) exitWith {};
+private _dirty = false;
+for "_i" from ((count LL_cases)-1) to 0 step -1 do {
+    private _row = LL_cases select _i;
+    _row params ["_unit","_id","_phase","_until","_stable","_label","_wounds","_exam","_arrest"];
+    private _gone = _phase == "PLAYER" && {!isPlayer _unit};
+    (_row select 10) params ["_rescuer","_motion"];
+    if (_motion != "" && {
+        !alive _unit || {!alive _rescuer} || {vehicle _rescuer != _rescuer} ||
+        {lifeState _rescuer == "INCAPACITATED"} || {attachedTo _unit != _rescuer} ||
+        {surfaceIsWater getPosATL _rescuer} || {_arrest && {serverTime >= _until}}
+    }) then {
+        [_row] call LL_fnc_movePatient;
+        _dirty = true;
+    };
+    // At most one arrest per untreated interval. Ignore dead units and disconnects.
+    if (alive _unit && {!_gone} && {!_arrest} && {serverTime >= _until}) then {
+        _until = _until + LL_arrestTime;
+        _row set [3,_until];
+        _row set [4,false];
+        _row set [8,true];
+        _row set [9,false];
+        _dirty = true;
+        ["msg",format ["Case %1 in cardiac arrest. CPR needed.",_id]] remoteExecCall ["LL_fnc_effect",0];
+    };
+    if (!alive _unit || {_gone} || {serverTime >= _until}) then {
+        LL_cases deleteAt _i;
+        _dirty = true;
+        if (_phase == "EVAC") then { LL_lost = LL_lost + 1 };
+        if (alive _unit) then {
+            if (_gone) then {deleteVehicle _unit} else {_unit setDamage 1};
+        };
+        if (_phase != "PLAYER" && {!isNull _unit}) then {
+            [_unit] spawn {params ["_body"]; sleep 12; deleteVehicle _body};
+        };
+        ["msg",format ["Case %1 lost - %2. No refund.",_id,_label]] remoteExecCall ["LL_fnc_effect",0];
+    };
+};
+if (_dirty || {([west] call BIS_fnc_respawnTickets) != (LL_board select 3)}) then {
+    [] call LL_fnc_publish;
+};
