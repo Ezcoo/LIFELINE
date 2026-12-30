@@ -48,6 +48,7 @@ class CfgFunctions
             class devices {};
             class wave {};
             class sweep {};
+            class pulse {};
             class jobs {};
             class canTreat {};
             class summary {};

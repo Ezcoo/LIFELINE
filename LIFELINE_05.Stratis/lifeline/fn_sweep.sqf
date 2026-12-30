@@ -2,12 +2,13 @@
 disableSerialization;
 params ["_d","_scale","_live","_v","_motion","_audible","_compress","_vent"];
 private _state = _d getVariable "LL_sweep";
-_state params ["_cols","_last","_index","_e","_p","_b","_prior","_tone","_alarm"];
-private _now = diag_tickTime;
+_state params ["_cols","_last","_index","_e","_p","_b","_prior"];
+// Integer sample indices prevent rounding drift in long missions.
+private _now = floor (diag_tickTime*60);
 private _n = count _cols;
-private _steps = floor ((_now-_last)*60);
-if (_steps < 1) exitWith {};
-if (_steps > 12) then {_steps = 12; _last = _now-0.2};
+private _ticks = _now-_last;
+if (_ticks < 1) exitWith {};
+private _steps = _ticks min 12;
 private _pr = 0;
 private _elec = 0;
 private _rr = 0;
@@ -23,24 +24,22 @@ if (_live) then {
     _rhythm = _v select 6;
     if (_vent) then {_rr = _rr max 14};
 };
-private _alarmOn = _live && {_pr == 0 || {_v select 1 < 85} || {_pr > 165}};
-private _sound = getMissionPath "sfx\beat.ogg";
-if (_alarmOn && {_now >= _alarm} && {_audible}) then {
-    playSoundUI [_sound,LL_toneVolume,0.65,true];
-    _alarm = _now+1.4;
+// Use elapsed sample time even if rendering is capped. Change pitch on
+// warning, never cadence. No pulse means no beat, including during PEA.
+private _elapsed = _ticks/60;
+private _result = [_p,_pr,_elapsed] call LL_fnc_pulse;
+if (_audible && {_result select 1}) then {
+    private _pitch = if (_pr > 165 || {_v select 1 < 85}) then {0.82} else {0.76+0.004*(_v select 1)};
+    playSoundUI [getMissionPath "sfx\beat.ogg",LL_toneVolume,_pitch,true];
 };
+_last = _now/60;
+_e = (_e+_elec*_elapsed/60) mod 1;
+_p = _result select 0;
+_b = (_b+_rr*_elapsed/60) mod 1;
 for "_i" from 1 to _steps do {
-    _last = _last+1/60;
-    _e = (_e+_elec/3600) mod 1;
-    private _oldP = _p;
-    _p = (_p+_pr/3600) mod 1;
-    _b = (_b+_rr/3600) mod 1;
-    if (_p < _oldP && {_audible} && {!_alarmOn} && {_now-_tone > 0.20}) then {
-        playSoundUI [_sound,LL_toneVolume,0.76+0.004*(_v select 1),true];
-        _tone = _now;
-    };
-    private _vals = if (_live) then {[_e,_p,_b,_rhythm,_flow,_co2,_last,_motion] call LL_fnc_wave} else {[0,0,0]};
-    if (_pr == 0) then {_vals set [1,if (_compress) then {0.15+0.15*sin (_last*612)} else {0}]};
+    private _back = (_steps-_i)/3600;
+    private _vals = if (_live) then {[(1+_e-_elec*_back) mod 1,(1+_p-_pr*_back) mod 1,(1+_b-_rr*_back) mod 1,_rhythm,_flow,_co2,_last-60*_back,_motion] call LL_fnc_wave} else {[0,0,0]};
+    if (_pr == 0) then {_vals set [1,if (_compress) then {0.15+0.15*sin ((_last-60*_back)*612)} else {0}]};
     private _col = _cols select _index;
     {
         private _value = _vals select _forEachIndex;
@@ -55,4 +54,4 @@ for "_i" from 1 to _steps do {
     _index = (_index+1) mod _n;
     {_x ctrlShow false} forEach (_cols select ((_index+3) mod _n));
 };
-_d setVariable ["LL_sweep",[_cols,_last,_index,_e,_p,_b,_prior,_tone,_alarm]];
+_d setVariable ["LL_sweep",[_cols,_now,_index,_e,_p,_b,_prior]];

@@ -1,8 +1,10 @@
 # LIFELINE
 
-**LIFELINE 0.5 - Stratis** adds an interactive body map, live monitor and defibrillator tabs. Start with the [field instruments guide](FIELD-GUIDE-05.md). Build with `node tools/pack.cjs 05` and install `LIFELINE_05.Stratis.pbo` in Arma 3's `MPMissions` folder.
+**LIFELINE 0.6 - Stratis** adds a Meds panel, five real medication names with simulated effects, shared infusion controls and a continuous no-pulse alarm. See the [v0.6 guide](FIELD-GUIDE-06.md). Build with `node tools/pack.cjs 06` and install `LIFELINE_06.Stratis.pbo` in Arma 3's `MPMissions` folder.
 
 ## Earlier versions
+
+**LIFELINE 0.5 - Stratis** adds an interactive body map, live monitor and defibrillator tabs. Start with the [field instruments guide](FIELD-GUIDE-05.md). Build with `node tools/pack.cjs 05` and install `LIFELINE_05.Stratis.pbo` in Arma 3's `MPMissions` folder.
 
 **LIFELINE 0.4 - Stratis** introduces a shared patient chart, hidden injuries, evolving vitals, manual triage and training debriefs. See the [v0.4 field guide](FIELD-GUIDE-04.md). Build with `node tools/pack.cjs 04` and install `LIFELINE_04.Stratis.pbo` in Arma 3's `MPMissions` folder. This is a fictional simulation for gameplay.
 

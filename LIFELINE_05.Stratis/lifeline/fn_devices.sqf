@@ -86,7 +86,7 @@ if (_page == 1) then {
         };
         _cols pushBack _col;
     };
-    _d setVariable ["LL_sweep",[_cols,diag_tickTime,0,0,0,0,[0.265,0.505,0.708],-1,0]];
+    _d setVariable ["LL_sweep",[_cols,floor (diag_tickTime*60),0,0,0,0,[0.265,0.505,0.708]]];
     if (_page == 2) then {
         ["monitor","CONNECT",0.03,0.77,0.22] call _action;
         ["cuff","CYCLE BP",0.26,0.77,0.205] call _action;

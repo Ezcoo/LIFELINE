@@ -2,7 +2,7 @@
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const root = path.join(__dirname, "..");
 const version = process.argv[2] || "01";
-if (!["01","02","021","022","023","03","04","05"].includes(version)) throw Error("Use 01, 02, 021, 022, 023, 03, 04 or 05");
+if (!["01","02","021","022","023","03","04","05","06"].includes(version)) throw Error("Use 01, 02, 021, 022, 023, 03, 04, 05 or 06");
 const name = "LIFELINE_" + version + ".Stratis";
 const src = path.join(root,name);
 function collect(dir) {
@@ -14,13 +14,14 @@ function collect(dir) {
   });
 }
 const files=collect(src).sort((a,b)=>a.key.localeCompare(b.key));
-if(["021","022","023","03","04","05"].includes(version)) {
+if(["021","022","023","03","04","05","06"].includes(version)) {
   const cues=["alert","charge","confirm","pulse"];
-  if(["023","03","04","05"].includes(version)) cues.push("ready");
-  if(version==="05") {
+  if(["023","03","04","05","06"].includes(version)) cues.push("ready");
+  if(["05","06"].includes(version)) {
     cues.push("beat");
     if(!files.some(f=>f.key==="body.jpg" && f.data.readUInt16BE()===0xffd8)) throw Error("Missing body diagram");
   }
+  if(version==="06") cues.push("nopulse");
   for(const cue of cues) {
     const sound=files.find(f=>f.key==="sfx\\"+cue+".ogg");
     if(!sound || sound.data.toString("ascii",0,4)!=="OggS") throw Error("Missing audio: "+cue);

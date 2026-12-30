@@ -164,5 +164,17 @@
     [_flat isEqualTo [0,0,0],"no simulated signal in asystole"] call _check;
     private _pea = [0.35,0.25,0.3,"PEA",0,0,1,0] call LL_fnc_wave;
     [_pea select 0 > 0.8 && {_pea select 1 == 0},"electrical trace without pleth"] call _check;
+    {
+        private _bpm = _x;
+        private _phase = 0;
+        private _beats = 0;
+        for "_frame" from 1 to 600 do {
+            private _clock = [_phase,_bpm,0.1] call LL_fnc_pulse;
+            _phase = _clock select 0;
+            if (_clock select 1) then {_beats = _beats+1};
+        };
+        [_beats == _bpm,format ["pulse %1 beats in 60 s",_beats]] call _check;
+    } forEach [0,42,73,125,182];
+    [([0.24,60,0.02] call LL_fnc_pulse) select 1,"tone on pleth peak"] call _check;
     diag_log "LLTEST FINISHED";
 };
