@@ -19,6 +19,10 @@ if (_op == "interrupt") exitWith {
     if (_j >= 0) then {
         private _job = LL_jobs deleteAt _j;
         _actor setVariable ["LL_job",[],true];
+        if (_job select 3 select 0 == "cuff") then {
+            (_job select 1 select 6) set [13,[]];
+            [] call LL_fnc_publish;
+        };
         if (_job select 3 select 0 == "arm") then {["sfx",["cancel",_id,_job select 2,_actor]] remoteExecCall ["LL_fnc_effect",0]};
     };
 };
@@ -96,9 +100,15 @@ if (_op in LL_careOps) exitWith {
     if (_op == "arm" && {(_stock select 1) < 1 || {_ready select 1 > serverTime} || {LL_jobs findIf {(_x select 1 select 1) == _id && {_x select 3 select 0 == "arm"}} >= 0}}) exitWith {"Check charge and batteries." call _tell};
     if (_op == "resuscitate" && {(_ready select 0) != _actor || {(_ready select 1) <= serverTime}}) exitWith {"No charge available to you." call _tell};
     if (_op == "arm") then {["sfx",["charge",_id,_u,_actor]] remoteExecCall ["LL_fnc_effect",0]};
-    private _end = serverTime+_duration;
+    if (_op == "cuff" && {count (_r select 6 select 13) > 0}) exitWith {"Cuff already cycling." call _tell};
+    private _start = serverTime;
+    private _end = _start+_duration;
+    if (_op == "cuff") then {
+        (_r select 6) set [13,[_start,_end,true]];
+        [] call LL_fnc_publish;
+    };
     LL_jobs pushBack [_actor,_r,_u,_entry,_end,vehicle _u,isPlayer _actor,_limb];
-    _actor setVariable ["LL_job",[_id,_title,_end],true];
+    _actor setVariable ["LL_job",[_id,_title,_end,_start],true];
 };
 if (_op in ["load","unload"]) exitWith {
     if (_stage != "EVAC" || {!local _u} || {isNull _veh} || {!alive _veh} ||

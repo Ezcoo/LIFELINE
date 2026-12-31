@@ -12,6 +12,10 @@ for "_i" from (count LL_jobs-1) to 0 step -1 do {
             _msg = [_a,_r,_entry,_limb] call LL_fnc_care;
             [] call LL_fnc_publish;
         } else {
+            if (_entry select 0 == "cuff") then {
+                (_r select 6) set [13,[]];
+                [] call LL_fnc_publish;
+            };
             if (_entry select 0 == "arm") then {["sfx",["cancel",_id,_body,_a]] remoteExecCall ["LL_fnc_effect",0]};
         };
         if (!isNull _a) then {

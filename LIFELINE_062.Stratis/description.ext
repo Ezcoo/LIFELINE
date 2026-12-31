@@ -1,0 +1,91 @@
+class LL_Dispatch
+{
+    idd=73030;
+    movingEnable=0;
+    enableSimulation=1;
+    class controlsBackground {};
+    class controls {};
+};
+class LL_Medical : LL_Dispatch { idd=74040; };
+author="LIFELINE";
+onLoadName="LIFELINE v0.6.2";
+onLoadMission="Stratis Air Base | Field care and medical guide";
+overviewText="A short medical evacuation drill for 1-6 players. Select a medic to train solo.";
+disabledAI=1;
+respawn=3;
+respawnDelay=8;
+respawnOnStart=-1;
+reviveMode=0;
+class Header { gameType=Coop; minPlayers=1; maxPlayers=6; };
+respawnTemplates[]={"Tickets"};
+corpseManagerMode=1;
+corpseLimit=8;
+corpseRemovalMinTime=30;
+corpseRemovalMaxTime=90;
+class CfgFunctions
+{
+    class LL
+    {
+        class Lifeline
+        {
+            file="lifeline";
+            class config { preInit=1; };
+            class layout {};
+            class dispatch {};
+            class console {};
+            class dispatchMap {};
+            class progress {};
+            class cuffAudio {};
+            class cuffCycle {};
+            class seats {};
+            class server {};
+            class request {};
+            class handle {};
+            class care {};
+            class options {};
+            class model {};
+            class step {};
+            class sample {};
+            class record {};
+            class review {};
+            class medical {};
+            class guide {};
+            class topics {};
+            class medicMotion {};
+            class pharmacy {};
+            class kinetics {};
+            class lineCheck {};
+            class devices {};
+            class wave {};
+            class sweep {};
+            class pulse {};
+            class noPulse {};
+            class alarm {};
+            class jobs {};
+            class canTreat {};
+            class summary {};
+            class movePatient {};
+            class patient {};
+            class publish {};
+            class update {};
+            class effect {};
+            class sfx {};
+            class readyTone {};
+            class client {};
+            class bind {};
+            class actions {};
+            class transport {};
+        };
+    };
+};
+class CfgRemoteExec
+{
+    class Functions
+    {
+        mode=1;
+        jip=0;
+        class LL_fnc_request { allowedTargets=2; };
+        class LL_fnc_effect { allowedTargets=0; };
+    };
+    class Commands { mode=0; jip=0; };
+};

@@ -2,7 +2,7 @@
 // Operations never depend on the hidden injuries.
 [
     ["examine","Physical exam",3,-1,false],
-    ["cuff","Cycle BP cuff",4,-1,true],
+    ["cuff","Cycle BP cuff",LL_cuffDuration,-1,true],
     ["monitor","Connect monitor",3,-1,true],
     ["bandage","Pressure dressing",4,-2,false],
     ["tourniquet","Limb tourniquet",4,2,true],

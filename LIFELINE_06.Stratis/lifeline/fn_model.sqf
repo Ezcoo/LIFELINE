@@ -25,7 +25,7 @@ private _m = createHashMapFromArray [
     ["pending",[0,0,0,0,0]],["active",[0,0,0,0,0]],["rxTime",-10],["rxDirty",false],
     ["dilution",0],["rhythm",if (_arrest) then {"VF"} else {"SINUS"}]
 ];
-// Public sample = [measurement time,exam,readings,previous,live,log,triage,exam time,limbs,cuff time,support timers,therapy snapshot].
-private _row = [_body,_id,_phase,serverTime,false,_name,[-1,[],[],[],false,[],0,-1,[],-1,[],[]],false,_arrest,false,[objNull,""],[objNull,0],[],_m];
+// Public sample = [measurement time,exam,readings,previous,live,log,triage,exam time,limbs,cuff time,support timers,therapy snapshot,pain response,[start,end,manual]].
+private _row = [_body,_id,_phase,serverTime,false,_name,[-1,[],[],[],false,[],0,-1,[],-1,[],[],"",[]],false,_arrest,false,[objNull,""],[objNull,0],[],_m];
 [_row,0,serverTime] call LL_fnc_step;
 _row

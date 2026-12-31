@@ -1,10 +1,12 @@
 if (!hasInterface) exitWith {};
 waitUntil {sleep 0.1; !isNull player && {!isNil "LL_board"}};
 [] spawn LL_fnc_alarm;
+[] spawn LL_fnc_cuffAudio;
 LL_showUntil = diag_tickTime + 14;
 LL_nearCargo = [];
 LL_moving = "";
 waitUntil {sleep 0.1; !isNull findDisplay 46};
+[findDisplay 46,true] call LL_fnc_progress;
 (findDisplay 46) displayAddEventHandler ["KeyDown",{
     params ["_display","_key","_shift","_ctrl"];
     if (_key != 32 || {!_shift} || {!_ctrl} || {dialog}) exitWith {false};
@@ -125,5 +127,3 @@ while {true} do {
     };
     sleep 0.35;
 };
-
-

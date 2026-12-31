@@ -25,6 +25,7 @@ private _tour = _m get "tour";
 private _dress = _m get "dressing";
 if (_op in ["tourniquet","loosen","bandage"]) then {_title = _title+" / "+(LL_limbs select _limb)};
 switch (_op) do {
+    case "cuff": {_s set [13,[]]};
     case "monitor": {_s set [4,true]};
     case "bandage": {_dress set [_limb,(_dress select _limb)*0.16]};
     case "tourniquet": {if (_tour select _limb < 0) then {_tour set [_limb,_now]; _m set ["pain",(_m get "pain")+15]}};

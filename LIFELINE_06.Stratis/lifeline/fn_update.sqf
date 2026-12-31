@@ -56,6 +56,7 @@ for "_i" from ((count LL_cases)-1) to 0 step -1 do {
             _model set ["rxTime",_now];
         };
         private _s = _row select 6;
+        if ([_row,_now] call LL_fnc_cuffCycle) then {_dirty = true};
         if (_s select 4 && {_arrest != (_row select 8) || {_now-(_s select 0) >= 2}}) then {
             [_row] call LL_fnc_sample;
             _dirty = true;

@@ -1,5 +1,23 @@
 # LIFELINE
 
+**LIFELINE 0.6.9 - Stratis** replaces oxygen and breathing sweeps with fixed-pitch beep patterns. See the [field guide](FIELD-GUIDE-069.md). Build with `node tools/pack.cjs 069`.
+
+**LIFELINE 0.6.8 - Stratis** raises sound effect volumes by 50% and triples their ranges. See the [field guide](FIELD-GUIDE-068.md). Build with `node tools/pack.cjs 068`.
+
+**LIFELINE 0.6.7 - Stratis** adds flashing severity colors to individual vital signs. See the [field guide](FIELD-GUIDE-067.md). Build with `node tools/pack.cjs 067`.
+
+**LIFELINE 0.6.6 - Stratis** adds staggered measurement-specific monitor alerts. See the [field guide](FIELD-GUIDE-066.md). Build with `node tools/pack.cjs 066`.
+
+**LIFELINE 0.6.5 - Stratis** adds automatic pulse audio and deterioration warnings. See the [field guide](FIELD-GUIDE-065.md). Build with `node tools/pack.cjs 065`.
+
+**LIFELINE 0.6.4 - Stratis** adds positional monitor, cuff and recovery audio. See the [field guide](FIELD-GUIDE-064.md). Build with `node tools/pack.cjs 064`.
+
+**LIFELINE 0.6.3 - Stratis** slows dangerous rhythm changes and extends survival after cardiac arrest. See the [field guide](FIELD-GUIDE-063.md). Build with `node tools/pack.cjs 063`.
+
+**LIFELINE 0.6.2 - Stratis** adds a built-in medical guide, responder animations, Velcro effects and a quieter cuff. See the [field guide](FIELD-GUIDE-062.md). Build with `node tools/pack.cjs 062`.
+
+**LIFELINE 0.6.1 - Stratis** adds a procedure progress bar, live dispatch map and cuff audio. See the [updated guide](FIELD-GUIDE-061.md). Build with `node tools/pack.cjs 061`.
+
 **LIFELINE 0.6 - Stratis** adds a Meds panel, five real medication names with simulated effects, shared infusion controls and a continuous no-pulse alarm. See the [v0.6 guide](FIELD-GUIDE-06.md). Build with `node tools/pack.cjs 06` and install `LIFELINE_06.Stratis.pbo` in Arma 3's `MPMissions` folder.
 
 ## Earlier versions

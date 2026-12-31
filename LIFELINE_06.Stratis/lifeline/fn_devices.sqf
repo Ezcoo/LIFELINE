@@ -147,6 +147,7 @@ while {!isNull _d && {_d getVariable "LL_page" == _page} && {alive player}} do {
             if (_key in ["tourniquet","bandage","loosen"]) then {_ok = _ok && {_site in [0,1,2,3]}};
             if (_key == "arm") then {_ok = _ok && {!_armed && {_stock select 1 > 0}}};
             if (_key == "resuscitate") then {_ok = _ok && {_armed && {_owner == player}}};
+            if (_key == "cuff") then {_ok = _ok && {(_r select 6 select 13) isEqualTo []}};
             if (_key == "monitor") then {_ok = _ok && {!_linked}};
             _button ctrlEnable _ok;
         } forEach _buttons;
@@ -182,6 +183,10 @@ while {!isNull _d && {_d getVariable "LL_page" == _page} && {alive player}} do {
                 (_fields select 4) ctrlSetText (if (_live) then {format [" %1",_v select 8]} else {" --"});
                 (_fields select 5) ctrlSetText (if (_live) then {format ["  RR   %1    /    %2 C",_v select 4,_v select 5]} else {"  --"});
                 _readout ctrlSetText (if (_bpAt >= 0) then {format [" BP   %1/%2    /    %3 s ago",_v select 2,_v select 3,floor (serverTime-_bpAt)]} else {" BP   -- / --"});
+                private _cycle = _r select 6 select 13;
+                if (count _cycle > 0) then {
+                    _readout ctrlSetText format [" BP   /   Cycling    %1 s",0 max ceil ((_cycle select 1)-serverTime)];
+                };
                 _mute ctrlSetText (["UNMUTE","MUTE"] select LL_tones);
             } else {
                 private _charging = _busy && {_job select 0 == _id} && {_job select 1 == "Charge defibrillator"};

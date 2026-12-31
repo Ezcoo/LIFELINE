@@ -4,6 +4,14 @@ Host **LIFELINE 0.6 - Stratis** and pick a medic. At the cones, spawn a practice
 
 The medications have real names. All levels, interactions, timing and response curves are simplified game rules, unsuitable for clinical training.
 
+## Procedure progress, cuff audio and dispatch
+
+The green strip along the bottom of the chart tracks the current timed procedure. Switching tabs preserves it. Close the chart and the strip moves to the HUD with the procedure name and percentage. An interruption clears it. Infusions have their own gauge after the bag is mounted.
+
+On **Monitor**, select **Cycle BP** to run the full 11.78-second cuff recording. The last pressure stays visible in the chart until the cycle finishes. An automatic measurement starts inflating about 18 seconds after the last reading, so the next pressure arrives at about 30 seconds. Connecting the monitor and physical exams still give an initial spot reading. **Mute** silences cuff audio along with monitor tones. Nearby observers and occupants of the same vehicle hear the current cycle.
+
+**Ctrl + Shift + D** opens dispatch with an embedded map. Select a request and vehicle to frame the route. Blue shows the vehicle leg. Green connects the patient to the hospital. The lines show direction, not a road route. Pan and zoom without leaving dispatch. **Locate case** still opens the full map.
+
 ## Reading the panel
 
 The header shows the latest sampled pulse, oxygen and respiration with a separate age for blood pressure. Return to **Chart** for the team log and the last examined pain response. Re-examine to refresh it. An unresponsive patient's pain response reads *Unclear*.

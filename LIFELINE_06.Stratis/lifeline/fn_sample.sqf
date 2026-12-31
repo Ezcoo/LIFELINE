@@ -7,7 +7,7 @@ _s set [3,+(_s select 2)];
 _s set [0,serverTime];
 private _readings = +_v;
 if !(_s select 4) then {_readings resize 7; _readings set [6,"--"]};
-if (_cycle || {_s select 9 < 0} || {serverTime-(_s select 9) >= LL_cuffPeriod}) then {
+if (_s select 9 < 0 || {_cycle && {(_s select 13) isEqualTo []}}) then {
     _s set [9,serverTime];
 } else {
     {_readings set [_x,(_s select 3) select _x]} forEach [2,3];

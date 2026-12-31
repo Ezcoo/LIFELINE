@@ -69,6 +69,7 @@ private _tabs = [];
     }];
     _tabs pushBack _tab;
 } forEach ["CHART","BODY","MONITOR","DEFIB","MEDS"];
+[_d] call LL_fnc_progress;
 private _common = allControls _d;
 private _obs = ["RscText",40,0.025,0.092,0.79,0.05,"",_mint] call _make;
 ["RscText",-1,0.83,0.092,0.44,0.05,"INTERVENTIONS",_mint] call _make;

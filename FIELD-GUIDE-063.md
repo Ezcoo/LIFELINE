@@ -1,0 +1,76 @@
+# LIFELINE 0.6.3 | Medications and fluids
+
+Host **LIFELINE 0.6.3 - Stratis** and pick a medic. At the cones, spawn a practice casualty and open **Patient chart**. Examine the patient, connect the monitor, then select **Meds**. Anyone can observe the panel. Medics operate it.
+
+The medications have real names. All levels, interactions, timing and response curves are simplified game rules, unsuitable for clinical training.
+
+## Cardiac balance
+
+A fresh patient now needs sustained stress to develop VT or lose their pulse. Extreme readings accelerate deterioration but no longer cause instant collapse. The arrest drill still begins in VF.
+
+An untreated arrest now leaves roughly three to four minutes of simulated survival. The final third is asystole. CPR slows reserve loss during its support window. On return of circulation, the model clears accumulated rhythm strain and restores some reserve. Injuries still need attention and a patient can relapse.
+
+These timings describe game progression, not survival from new hits, vehicle destruction or failed interventions. There is no visible death countdown. Read the monitor and reassess the patient as before.
+
+Mission authors can adjust `LL_vtBuildTime`, `LL_collapseTime` and `LL_arrestTime` in `lifeline/fn_config.sqf`. Larger values give more time. The defaults are 60, 100 and 180 seconds under maximum stress. `LL_cprDrain` is the fraction of the normal drain that continues during CPR support.
+
+## Medical guide and feedback
+
+Open **Medical guide** from the scroll menu without a patient, or select **Guide** while treating someone. Choose a topic or use Prev and Next. The guide remembers the last topic for this session. The case and current procedure continue while you read. Select a chart tab to return to care.
+
+Stationary responders on foot use vanilla treatment animations. Crouched and standing responders kneel. Prone responders use a prone action. Seated crew, movement, triage tags and short device controls skip the animation. Long procedures can outlast the animation. Follow the green progress bar to confirm completion.
+
+A nearby Velcro sound marks a completed pressure dressing or a tourniquet being fitted or removed. The cuff volume has been lowered independently. In `lifeline/fn_config.sqf`, use `LL_cuffVolume` and `LL_velcroVolume` for the effects and `LL_medicAnimations` to toggle responder animations.
+
+## Procedure progress, cuff audio and dispatch
+
+The green strip along the bottom of the chart tracks the current timed procedure. Switching tabs preserves it. Close the chart and the strip moves to the HUD with the procedure name and percentage. An interruption clears it. Infusions have their own gauge after the bag is mounted.
+
+On **Monitor**, select **Cycle BP** to run the full 11.78-second cuff recording. The last pressure stays visible in the chart until the cycle finishes. An automatic measurement starts inflating about 18 seconds after the last reading, so the next pressure arrives at about 30 seconds. Connecting the monitor and physical exams still give an initial spot reading. **Mute** silences cuff audio along with monitor tones. Nearby observers and occupants of the same vehicle hear the current cycle.
+
+**Ctrl + Shift + D** opens dispatch with an embedded map. Select a request and vehicle to frame the route. Blue shows the vehicle leg. Green connects the patient to the hospital. The lines show direction, not a road route. Pan and zoom without leaving dispatch. **Locate case** still opens the full map.
+
+## Reading the panel
+
+The header shows the latest sampled pulse, oxygen and respiration with a separate age for blood pressure. Return to **Chart** for the team log and the last examined pain response. Re-examine to refresh it. An unresponsive patient's pain response reads *Unclear*.
+
+Select a medication on the left and press **Give** to start a four-second action. Switching tabs keeps the procedure running. **Interrupt** cancels an unfinished procedure. Each completed action consumes one stock item and adds 100 simulated units to the pending amount.
+
+- **Pending** shows what has yet to take effect. Poor circulation delays uptake.
+- **Active** shows current simulated exposure. Bars fill at 150 units. The number continues beyond the scale. Cold or poor circulation slows clearance.
+- **Interactions** shows overlapping active pairs. The banner is informational. It neither blocks an action nor prescribes the next one.
+
+| Medication | Gameplay effect |
+| --- | --- |
+| [Morphine](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=69a0d5be-3211-4b7f-962b-e9d9a507321f) | Reduces simulated pain over time and slows breathing. |
+| [Midazolam](https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=3c2fd6ee-4ede-4ee4-8c05-34c93598f381&type=display) | Reduces responsiveness. Overlap with morphine adds to the breathing penalty. |
+| [Norepinephrine](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5fbd0e3b-703b-412e-8b71-bd0a0dbf4500) | Raises simulated pressure and can add rhythm strain. |
+| [Doxapram](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b8eb330a-a75b-46cb-b694-5be9327ed2eb) | Increases respiratory drive in the model. |
+| [Amiodarone](https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0c9ee15a-5741-4aaa-8d80-c7bd2e45822e) | Reduces simulated rhythm strain, heart rate and pressure. |
+
+The links identify each medication. The table describes the game model only.
+
+## Monitor alarm
+
+Use **Practice cardiac arrest** and select **Monitor → Connect**. A continuous tone replaces the regular pulse beep when the monitor reads zero pulse. This includes VF, PEA and asystole. Electrical activity and compression motion do not count as a pulse. A pulsed rhythm, including simulated VT with a pulse, keeps its normal beat cadence.
+
+The tone continues across tab changes and while the chart is closed. It sounds within four metres on foot or in the patient's vehicle. Multiple eligible patients share one local tone. It stops when the last eligible case regains a pulse, goes out of range, loses telemetry for six seconds or closes. **Mute** silences monitor sounds for the local player. The independent defibrillator ready signal still plays. Adjust LL_alarmVolume in fn_config.sqf for the continuous tone.
+
+## Infusion controls
+
+Choose **Crystalloid**, **Blood** or **Plasma** to mount one bag on the patient. The shared line starts at normal speed. Its gauge shows remaining contents, estimated time to empty and current flow. Use **Pause**, **Slow**, **Normal** or **Fast** to control it. **Discard** removes the remainder without refunding it. **Interrupt** only stops the current procedure. A mounted bag continues running until paused, discarded or empty.
+
+The totals labelled **C**, **B** and **P** count delivered game units for each product. Crystalloid adds less retained volume and more dilution. Blood reduces accumulated dilution. Plasma has an intermediate balance. Excess volume can impair breathing. A full reservoir does not tell you how much the patient needs.
+
+The patient's line, pending and active levels, and delivery totals persist through handoff and vehicle transfers. Supplies belong to the medic. Refill at a supply crate. Field treatment ends on hospital admission. Dispatch and hospital controls follow the [v0.5 guide](FIELD-GUIDE-05.md).
+
+## Quick playtest
+
+1. Compare a patient before an intervention, during uptake and after a repeat exam. Watch for changes in breathing and pressure as effects overlap.
+2. Pause a bag, switch tabs and return. Confirm the level is unchanged. Resume, prepare evacuation and check the same bag in the vehicle as a passenger.
+3. With a teammate, watch the same patient and try simultaneous bag changes. Only one line operation can run at a time.
+4. On **Monitor**, compare each beep to the blue pulse peak. Warning pitch can change. Electrical activity or CPR motion alone does not produce pulse beeps. Muting the monitor leaves the defibrillator ready tone independent.
+
+## Mission authors
+
+Build with `node tools/pack.cjs 063`. Install `LIFELINE_063.Stratis.pbo` in Arma 3's `MPMissions`. Keep `tools/smoke063.sqf` outside the release. Tune stock, uptake, clearance, bag capacity and flow in `lifeline/fn_config.sqf`. The simulation runs in `fn_kinetics.sqf` and `fn_step.sqf`. The panel is in `fn_pharmacy.sqf`. The corrected pulse clock is shared by the v0.5 and v0.6 sources.
