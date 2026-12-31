@@ -1,5 +1,9 @@
 # LIFELINE
 
+**LIFELINE 0.6.12 - Stratis** removes text shadows from the monitor and defibrillator displays. See the [field guide](FIELD-GUIDE-0612.md). Build with `node tools/pack.cjs 0612`.
+
+**LIFELINE 0.6.11 - Stratis** lets monitor warnings overlap across measurements and patients. See the [field guide](FIELD-GUIDE-0611.md). Build with `node tools/pack.cjs 0611`.
+
 **LIFELINE 0.6.10 - Stratis** extends monitor warnings and the no-pulse alarm to 72 metres. Routine pulse beeps retain their variable pitch and 36-metre range. The original defibrillator charging sound is unchanged. See the [field guide](FIELD-GUIDE-0610.md). Build with `node tools/pack.cjs 0610`.
 
 **LIFELINE 0.6.9 - Stratis** replaces oxygen and breathing sweeps with fixed-pitch beep patterns. See the [field guide](FIELD-GUIDE-069.md). Build with `node tools/pack.cjs 069`.
