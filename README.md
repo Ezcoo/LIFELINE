@@ -1,5 +1,11 @@
 # LIFELINE
 
+**LIFELINE 0.7 - Stratis** adds advanced physiology, trends and stethoscope examinations. See the [field guide](FIELD-GUIDE-07.md). Build with `node tools/pack.cjs 07`.
+
+**LIFELINE 0.6.16 - Stratis** keeps patients down after drag or carry release. See the [field guide](FIELD-GUIDE-0616.md). Build with `node tools/pack.cjs 0616`.
+
+**LIFELINE 0.6.15 - Stratis** adds visible medical equipment that travels with each patient. See the [field guide](FIELD-GUIDE-0615.md). Build with `node tools/pack.cjs 0615`.
+
 **LIFELINE 0.6.14 - Stratis** adds direct loading from drag or carry and protects occupied patient seats. See the [field guide](FIELD-GUIDE-0614.md). Build with `node tools/pack.cjs 0614`.
 
 **LIFELINE 0.6.13 - Stratis** gives SpO2 warnings two short high beeps and a longer low beep. See the [field guide](FIELD-GUIDE-0613.md). Build with `node tools/pack.cjs 0613`.
