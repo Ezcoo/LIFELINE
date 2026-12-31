@@ -1,5 +1,7 @@
 # LIFELINE
 
+**LIFELINE 0.6.13 - Stratis** gives SpO2 warnings two short high beeps and a longer low beep. See the [field guide](FIELD-GUIDE-0613.md). Build with `node tools/pack.cjs 0613`.
+
 **LIFELINE 0.6.12 - Stratis** removes text shadows from the monitor and defibrillator displays. See the [field guide](FIELD-GUIDE-0612.md). Build with `node tools/pack.cjs 0612`.
 
 **LIFELINE 0.6.11 - Stratis** lets monitor warnings overlap across measurements and patients. See the [field guide](FIELD-GUIDE-0611.md). Build with `node tools/pack.cjs 0611`.
