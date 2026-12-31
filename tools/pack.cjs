@@ -1,8 +1,9 @@
 // Standalone uncompressed Arma mission PBO writer and round-trip verifier. Node 18+.
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const root = path.join(__dirname, "..");
-const version = process.argv[2] || "01";
-if (!["01","02","021","022","023","03","04","05","06","061","062","063","064","065","066","067","068","069","0610","0611","0612","0613","0614","0615","0616","07"].includes(version)) throw Error("Use 01, 02, 021, 022, 023, 03, 04, 05, 06, 061, 062, 063, 064, 065, 066, 067, 068, 069, 0610, 0611, 0612, 0613, 0614, 0615, 0616 or 07");
+const version = "07";
+if(process.argv.length > 3 || (process.argv[2] && process.argv[2] !== version))
+  throw Error("Usage: node tools/pack.cjs [07]");
 const name = "LIFELINE_" + version + ".Stratis";
 const src = path.join(root,name);
 function collect(dir) {
@@ -14,21 +15,12 @@ function collect(dir) {
   });
 }
 const files=collect(src).sort((a,b)=>a.key.localeCompare(b.key));
-if(["021","022","023","03","04","05","06","061","062","063","064","065","066","067","068","069","0610","0611","0612","0613","0614","0615","0616","07"].includes(version)) {
-  const cues=["alert","charge","confirm","pulse"];
-  if(["023","03","04","05","06","061","062","063","064","065","066","067","068","069","0610","0611","0612","0613","0614","0615","0616","07"].includes(version)) cues.push("ready");
-  if(["05","06","061","062","063","064","065","066","067","068","069","0610","0611","0612","0613","0614","0615","0616","07"].includes(version)) {
-    cues.push("beat");
-    if(!files.some(f=>f.key==="body.jpg" && f.data.readUInt16BE()===0xffd8)) throw Error("Missing body diagram");
-  }
-  if(["06","061","062","063","064","065","066","067","068","069","0610","0611","0612","0613","0614","0615","0616","07"].includes(version)) cues.push("nopulse","bp_monitor");
-  if(["062","063","064","065","066","067","068","069","0610","0611","0612","0613","0614","0615","0616","07"].includes(version)) cues.push("velcro");
-  if(["066","067","068","069","0610","0611","0612","0613","0614","0615","0616","07"].includes(version)) for(const m of ["pulse","oxygen","resp","bp"]) cues.push(m+"_warn",m+"_critical");
-  if(version==="07") cues.push("heart","breath","rough");
-  for(const cue of cues) {
-    const sound=files.find(f=>f.key==="sfx\\"+cue+".ogg");
-    if(!sound || sound.data.toString("ascii",0,4)!=="OggS") throw Error("Missing audio: "+cue);
-  }
+const cues=["alert","charge","confirm","pulse","ready","beat","nopulse","bp_monitor","velcro","heart","breath","rough"];
+for(const m of ["pulse","oxygen","resp","bp"]) cues.push(m+"_warn",m+"_critical");
+if(!files.some(f=>f.key==="body.jpg" && f.data.readUInt16BE()===0xffd8)) throw Error("Missing body diagram");
+for(const cue of cues) {
+  const sound=files.find(f=>f.key==="sfx\\"+cue+".ogg");
+  if(!sound || sound.data.toString("ascii",0,4)!=="OggS") throw Error("Missing audio: "+cue);
 }
 if (!files.some(f=>f.key==="mission.sqm")||new Set(files.map(f=>f.key)).size!==files.length) throw Error("Mission paths");
 const headers=files.map(({key,data})=>{

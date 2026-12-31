@@ -1,108 +1,121 @@
 # LIFELINE
 
-**LIFELINE 0.7 - Stratis** adds advanced physiology, trends and stethoscope examinations. See the [field guide](FIELD-GUIDE-07.md). Build with `node tools/pack.cjs 07`.
+**Arma 3 · Cooperative MEDEVAC · Stratis · 1–6 players · v0.7**
 
-**LIFELINE 0.6.16 - Stratis** keeps patients down after drag or carry release. See the [field guide](FIELD-GUIDE-0616.md). Build with `node tools/pack.cjs 0616`.
+LIFELINE is a vanilla multiplayer mission about getting a casualty home alive. A wounded player can return to base while a server-controlled AI continues the same medical case. The team must decide how much treatment to give at pickup, which transport to send and how to keep the patient alive when the hospital is full.
 
-**LIFELINE 0.6.15 - Stratis** adds visible medical equipment that travels with each patient. See the [field guide](FIELD-GUIDE-0615.md). Build with `node tools/pack.cjs 0615`.
+The mission runs entirely in SQF with packaged sounds and artwork. No ACE, KAT, CBA or client-side add-on is required. All physiology, medication effects and timings are fictional game mechanics.
 
-**LIFELINE 0.6.14 - Stratis** adds direct loading from drag or carry and protects occupied patient seats. See the [field guide](FIELD-GUIDE-0614.md). Build with `node tools/pack.cjs 0614`.
+[Download the mission](LIFELINE_07.Stratis.pbo) · [Read the field guide](FIELD-GUIDE-07.md) · [Browse the source](LIFELINE_07.Stratis/) · [Programmer guide](#programmer-guide)
 
-**LIFELINE 0.6.13 - Stratis** gives SpO2 warnings two short high beeps and a longer low beep. See the [field guide](FIELD-GUIDE-0613.md). Build with `node tools/pack.cjs 0613`.
+## Play your first evacuation
 
-**LIFELINE 0.6.12 - Stratis** removes text shadows from the monitor and defibrillator displays. See the [field guide](FIELD-GUIDE-0612.md). Build with `node tools/pack.cjs 0612`.
+1. Copy `LIFELINE_07.Stratis.pbo` into the Arma 3 installation's `MPMissions` directory. For a dedicated server, use the server's directory and the mission template `LIFELINE_07.Stratis`.
+2. Host a multiplayer session on **Stratis**, select **LIFELINE 0.7 - Stratis** and take a medic slot. You can run the entire drill solo.
+3. At the pickup cones, use the scroll menu to **Spawn practice casualty**. Aim at the casualty and hold **Patient chart**. Select **Physical exam**, then **Start**.
+4. Compare both sides of the chest in **Scope**. Connect the monitor, treat the patient and check **Trends**. Repeat the physical exam to refresh what you can see and feel.
+5. Close the chart. **Request MEDEVAC** opens a transport request. Use **MEDEVAC dispatch** to assign a vehicle. **Prepare MEDEVAC** commits the handoff and spends one ticket.
+6. Carry, drag or load the patient. A passenger can reopen the chart aboard. Drivers should park before treating. At the green hospital circle, unload the patient and choose **Admit to hospital**.
+7. Open **Case debrief** to compare your observations and interventions with the simulated injuries. Try **Practice cardiac arrest** for a different starting condition.
 
-**LIFELINE 0.6.11 - Stratis** lets monitor warnings overlap across measurements and patients. See the [field guide](FIELD-GUIDE-0611.md). Build with `node tools/pack.cjs 0611`.
+### What counts as a save?
 
-**LIFELINE 0.6.10 - Stratis** extends monitor warnings and the no-pulse alarm to 72 metres. Routine pulse beeps retain their variable pitch and 36-metre range. The original defibrillator charging sound is unchanged. See the [field guide](FIELD-GUIDE-0610.md). Build with `node tools/pack.cjs 0610`.
+West starts with **12 tickets**. A medic can return an examined, stable player to duty in the field without spending a ticket. Evacuation costs one ticket, including in practice. The team earns it back when recovery finishes.
 
-**LIFELINE 0.6.9 - Stratis** replaces oxygen and breathing sweeps with fixed-pitch beep patterns. See the [field guide](FIELD-GUIDE-069.md). Build with `node tools/pack.cjs 069`.
+Admission requires an evacuated patient with circulation, on the ground within **25 m** of the hospital. Each of the **two beds** takes **90 seconds** to clear. If both are occupied, the patient remains in your care. The dispatch map helps the team plan the next arrival.
 
-**LIFELINE 0.6.8 - Stratis** raises sound effect volumes by 50% and triples their ranges. See the [field guide](FIELD-GUIDE-068.md). Build with `node tools/pack.cjs 068`.
+### Reading the patient
 
-**LIFELINE 0.6.7 - Stratis** adds flashing severity colors to individual vital signs. See the [field guide](FIELD-GUIDE-067.md). Build with `node tools/pack.cjs 067`.
+| Chart page | What it tells you |
+| --- | --- |
+| Chart and Body | Last physical findings, limb status, triage and the team's action log. An old exam can disagree with the live monitor. |
+| Monitor and Defib | Electrical activity, pulse, breathing, alarms and charge status. An electrical trace can coexist with no detectable pulse. |
+| Meds | Pending and active drug effects, remaining supplies, infusion contents and flow. Treatment keeps acting during transport. |
+| Trends | Five, ten or fifteen minutes of observations. Gold lines mark procedures. Gaps indicate missing samples. Pressure points use the cuff time. |
+| Scope | Five listening sites. The examiner hears the stethoscope privately. Nearby players can hear equipment and monitor alarms. |
+| Guide | In-game reference for controls, simulation and evacuation. |
 
-**LIFELINE 0.6.6 - Stratis** adds staggered measurement-specific monitor alerts. See the [field guide](FIELD-GUIDE-066.md). Build with `node tools/pack.cjs 066`.
+## Programmer guide
 
-**LIFELINE 0.6.5 - Stratis** adds automatic pulse audio and deterioration warnings. See the [field guide](FIELD-GUIDE-065.md). Build with `node tools/pack.cjs 065`.
+### The case is the unit of continuity
 
-**LIFELINE 0.6.4 - Stratis** adds positional monitor, cuff and recovery audio. See the [field guide](FIELD-GUIDE-064.md). Build with `node tools/pack.cjs 064`.
+A case has a stable numeric ID and a replaceable body object. Dispatch, medical history and physiology belong to the case. Animations, seat occupancy and proximity checks refer to the current body. Keep that distinction when extending the mission. A procedure started on a player must not complete on a replacement AI just because the case number still matches.
 
-**LIFELINE 0.6.3 - Stratis** slows dangerous rhythm changes and extends survival after cardiac arrest. See the [field guide](FIELD-GUIDE-063.md). Build with `node tools/pack.cjs 063`.
+```text
+Player hit ──► PLAYER ─────► field return when examined and stable
+                  │
+                  └──► Prepare MEDEVAC ───► EVAC ───► admitted ───► recovered
+                             ▲              care      bed timer     +1 ticket
+Practice ────► TRAIN ────────┘           continues
+                       costs 1 ticket
+```
 
-**LIFELINE 0.6.2 - Stratis** adds a built-in medical guide, responder animations, Velcro effects and a quieter cuff. See the [field guide](FIELD-GUIDE-062.md). Build with `node tools/pack.cjs 062`.
+A patient can die during any active field stage. Admission removes the active case and creates a timed bed entry. A practice patient already has an AI body, so handoff reuses it. For a player, handoff swaps in a server-local proxy and sends the original player back to base.
 
-**LIFELINE 0.6.1 - Stratis** adds a procedure progress bar, live dispatch map and cuff audio. See the [updated guide](FIELD-GUIDE-061.md). Build with `node tools/pack.cjs 061`.
+### Startup and ownership
 
-**LIFELINE 0.6 - Stratis** adds a Meds panel, five real medication names with simulated effects, shared infusion controls and a continuous no-pulse alarm. See the [v0.6 guide](FIELD-GUIDE-06.md). Build with `node tools/pack.cjs 06` and install `LIFELINE_06.Stratis.pbo` in Arma 3's `MPMissions` folder.
+[description.ext](LIFELINE_07.Stratis/description.ext) registers `LL_fnc_*` functions, dialogs, the remote execution policy and ticket respawn. [fn_config.sqf](LIFELINE_07.Stratis/lifeline/fn_config.sqf) runs at pre-initialization on each machine.
 
-## Earlier versions
-
-**LIFELINE 0.5 - Stratis** adds an interactive body map, live monitor and defibrillator tabs. Start with the [field instruments guide](FIELD-GUIDE-05.md). Build with `node tools/pack.cjs 05` and install `LIFELINE_05.Stratis.pbo` in Arma 3's `MPMissions` folder.
-
-**LIFELINE 0.4 - Stratis** introduces a shared patient chart, hidden injuries, evolving vitals, manual triage and training debriefs. See the [v0.4 field guide](FIELD-GUIDE-04.md). Build with `node tools/pack.cjs 04` and install `LIFELINE_04.Stratis.pbo` in Arma 3's `MPMissions` folder. This is a fictional simulation for gameplay.
-
-Choose **LIFELINE 0.3 - Stratis** for the vanilla MEDEVAC dispatch drill. Open dispatch with **Ctrl + Shift + D** or the scroll menu. Follow the [v0.3 field guide](FIELD-GUIDE-03.md) for transport assignments, bed capacity and testing. Build with `node tools/pack.cjs 03`. Copy `LIFELINE_03.Stratis.pbo` into Arma 3's `MPMissions` folder.
-
-The [v0.2 field guide](FIELD-GUIDE-02.md) covers medical controls and the previous drill. Build v0.2.3 with `node tools/pack.cjs 023`. Earlier builds remain available as `022`, `021`, `02` and `01`. The default is still v0.1.
-
-## Original v0.1 mission
-
-Vanilla Arma 3 multiplayer training mission for one to six BLUFOR players. The mission includes all scripts. No addons, DLC vehicles or external runtime are required. The drill repeats until the host ends the mission.
-
-## Play on Stratis
-
-1. Put `LIFELINE_01.Stratis.pbo` in the game's `MPMissions` directory. Only the host or server needs the file.
-2. Start Arma 3 with no mods. Choose **Multiplayer → Server Browser → Host Server**, select LAN for a private test, and choose **Stratis → LIFELINE 0.1 - Stratis**. Look for LIFELINE if the menu shows the file name.
-3. Pick **Lead medic** or **Flight medic**. The other four roles are two riflemen, a driver and a pilot. Start the mission and open the map briefing for the short guide.
-
-## First run, one medic
-
-| Step | What to do | Expected result |
+| Owner | Entry point | Responsibility |
 | --- | --- | --- |
-| 1 | At the orange cones, open the scroll menu and choose **Spawn practice casualty**. | An incapacitated training soldier appears. The clock starts at 150 seconds. |
-| 2 | Get within a few metres, aim at the patient, select **Stabilize**, then hold the displayed action key. | One First Aid Kit is spent. The survival window becomes 600 seconds. |
-| 3 | Hold **Prepare MEDEVAC**. Aim at the replacement once it settles. | The original case number and deadline stay the same. Tickets go from 12 to 11. |
-| 4 | Hold **Load into nearest vehicle** and wait for confirmation. | The nearby HEMTT takes the patient in a cargo seat. |
-| 5 | Drive north-northeast along the runway about 410 m to the **square H** between the medical buildings. | The green map circle is the 25 m admission area. |
-| 6 | Park, get out, stand with open space on your right and use the scroll menu to **Unload**. | The patient appears on your right. Check that the patient is inside the circle. |
-| 7 | As a medic, aim at the patient and hold **Admit to hospital**. | The AI is removed, recovered count increases by one and the ticket balance returns to 12. |
+| Server | [initServer.sqf](LIFELINE_07.Stratis/initServer.sqf) → [fn_server.sqf](LIFELINE_07.Stratis/lifeline/fn_server.sqf) | Creates the layout, fleet, group, tickets and state arrays. Publishes the first snapshot and starts the update loop. |
+| Player machine | [initPlayerLocal.sqf](LIFELINE_07.Stratis/initPlayerLocal.sqf) → [fn_client.sqf](LIFELINE_07.Stratis/lifeline/fn_client.sqf) | Waits for the local player and public board, binds actions and runs local presentation and audio. |
+| Player object | [fn_bind.sqf](LIFELINE_07.Stratis/lifeline/fn_bind.sqf) | Handles local on-foot damage and sends a coarse hit zone. The server generates the injury profile. |
 
-Use **Case board** to see all active patients and the ticket count. **Return to pickup** is a training shortcut for people on foot at base. To repeat with the same truck, drive it back instead. Supply boxes at both sites hold spare First Aid Kits.
+[fn_update.sqf](LIFELINE_07.Stratis/lifeline/fn_update.sqf) runs approximately every half second. It processes beds, cases, movement, measurements, seat locks and jobs. Each physiology step uses elapsed server time capped at two seconds. The loop sleeps **between** updates. State changes run unscheduled, so keep blocking waits and UI work out of this path.
 
-For an air run, move the truck away and park the Ghost Hawk near the cones first. The nearest eligible vehicle with free cargo wins. Both the patient and the person loading must be within 12 m of its centre. Bring transports to the patient. There is no drag or carry action in v0.1.
+### Follow one treatment through multiplayer
 
-## Test with another player
+1. A chart action sends an operation, case ID, body and optional limb to [fn_request.sqf](LIFELINE_07.Stratis/lifeline/fn_request.sqf). The server checks that the sender owns the player object.
+2. [fn_handle.sqf](LIFELINE_07.Stratis/lifeline/fn_handle.sqf) validates the requested operation and its context. Timed procedures enter `LL_jobs`. Each responder can have one active job. Multiple responders can work on a patient.
+3. [fn_jobs.sqf](LIFELINE_07.Stratis/lifeline/fn_jobs.sqf) rechecks case, body, vehicle and access. Moving out of reach can interrupt work. [fn_care.sqf](LIFELINE_07.Stratis/lifeline/fn_care.sqf) applies a completed procedure and consumes supplies.
+4. [fn_step.sqf](LIFELINE_07.Stratis/lifeline/fn_step.sqf) recalculates the patient. A zero-duration step updates immediate effects without advancing time. Later ticks integrate drug uptake, fluid delivery, blood loss, ventilation, oxygen debt, rhythm and reserve.
+5. [fn_sample.sqf](LIFELINE_07.Stratis/lifeline/fn_sample.sqf) records observations. [fn_publish.sqf](LIFELINE_07.Stratis/lifeline/fn_publish.sqf) shares the public snapshot. [fn_effect.sqf](LIFELINE_07.Stratis/lifeline/fn_effect.sqf) accepts server-originated effects for local playback and object-local operations.
 
-- Have a rifleman stand near the truck and select **Simulate my wound**. This option only appears with multiple players. A serious hit to a player on foot can also trigger a case. Use the menu for repeatable tests.
-- Anyone with a First Aid Kit can stabilize. A medic can then choose **Return to duty** for an on-site recovery at no cost, or **Prepare MEDEVAC** to send the player to base and leave the AI. The latter also works before stabilization. A player at base can use **Return to pickup** while the AI is still in transit.
-- For a failure test, convert an untreated casualty and let the original deadline expire. Confirm the loss counter increases and the spent ticket stays spent. No admission is possible in a vehicle or without treatment.
-- Check simultaneous medic attempts, joining mid-case, a real player death and respawn, and the final ticket with a second client. The training AI cannot verify those paths.
+### State and measurement boundaries
 
-## What v0.1 simulates
+[fn_model.sqf](LIFELINE_07.Stratis/lifeline/fn_model.sqf) constructs each `LL_cases` row. These zero-based indexes are shared across several functions.
 
-A case has a server deadline, a treated flag and one handoff. A First Aid Kit buys time once. This is a timed survival model. Bleeding does not change hit-point values every second. Further damage can still kill a patient. Hospital admission completes the case immediately.
+| Index | Content |
+| --- | --- |
+| 0–2 | Current body, stable case ID, stage |
+| 3–5 | Last simulation time, stability flag, label |
+| 6–9 | Observation array, examined flag, arrest flag, internal flag |
+| 10–12 | Movement, defibrillator charge, dispatch assignment |
+| 13 | Server-private model hash map, including injuries, reserve, drug state, oxygen debts and history |
 
-The AI is an unarmed stand-in with a matching uniform when available. The returning player keeps their equipment and wakes at base after a screen fade. Conversion spends one WEST ticket manually. A successful admission refunds one. Ordinary deaths use Arma's Tickets respawn template. At zero tickets, no new handoff is allowed. Restart the drill if nobody is left to recover a ticket.
+The public `LL_board` contains cases, saved count, lost count, tickets, beds, fleet and reports in that order. Publication omits index 13 and masks indexes 3, 4, 8 and 9. Use observations for the active chart. Drill debriefs intentionally reveal more after the field case closes.
 
-Arma can reject a ragdoll when loading cargo. The server seats a fresh AI before incapacitating it and only swaps bodies after confirming the seat. The case retains its ID, deadline, treatment, name, ticket history and aggregate AI damage. Scripts integrating with LIFELINE should track the case ID instead of storing an AI object reference.
+A connected monitor samples roughly every two seconds. The cuff has a separate 30-second cycle. Physical findings change on examination. Trends retain one observation per five-second bucket, up to 181 points, and up to 48 procedure markers. [fn_diagnostics.sqf](LIFELINE_07.Stratis/lifeline/fn_diagnostics.sqf) requests data on demand while a diagnostic page is open. The server returns measured history or a site-specific sound mix to that viewer, keeping those payloads off the shared board.
 
-## Modify or reuse
+### Where to make changes
 
-The source is in `LIFELINE_01.Stratis/`. The SQM is a classic text mission. Import a copy into Eden to edit the playable slots. The runway objects are generated at runtime. Test in hosted multiplayer, not an ordinary single-player preview.
+| Goal | Start here |
+| --- | --- |
+| Tune the scenario | [fn_config.sqf](LIFELINE_07.Stratis/lifeline/fn_config.sqf) controls drill mode, locations, beds, tickets, timing, supplies and audio. [fn_layout.sqf](LIFELINE_07.Stratis/lifeline/fn_layout.sqf) places markers and vehicles. Check [mission.sqm](LIFELINE_07.Stratis/mission.sqm) for playable units when moving terrain. |
+| Add a procedure | Add `[operation, label, seconds, supplySlot, medicOnly]` in [fn_options.sqf](LIFELINE_07.Stratis/lifeline/fn_options.sqf). Use −1 for reusable equipment or −2 for a First Aid Kit. Validate it in the server path, implement its effect in `fn_care`, then update the relevant UI, guide and tests. |
+| Change how a treatment works | [fn_kinetics.sqf](LIFELINE_07.Stratis/lifeline/fn_kinetics.sqf) handles drug and infusion effects. Change the physiological inputs they influence in `fn_step`. Keep hidden injury names out of action availability. |
+| Change transport | [fn_movePatient.sqf](LIFELINE_07.Stratis/lifeline/fn_movePatient.sqf), [fn_transport.sqf](LIFELINE_07.Stratis/lifeline/fn_transport.sqf) and [fn_seatLocks.sqf](LIFELINE_07.Stratis/lifeline/fn_seatLocks.sqf) coordinate poses, passenger positions and seat release. [fn_equipment.sqf](LIFELINE_07.Stratis/lifeline/fn_equipment.sqf) recreates visual props locally from case state. |
+| Change displays and sound | [fn_medical.sqf](LIFELINE_07.Stratis/lifeline/fn_medical.sqf) routes chart tabs. [fn_alarm.sqf](LIFELINE_07.Stratis/lifeline/fn_alarm.sqf) maintains pulse timing. [fn_warning.sqf](LIFELINE_07.Stratis/lifeline/fn_warning.sqf) classifies readings and [fn_tonePlan.sqf](LIFELINE_07.Stratis/lifeline/fn_tonePlan.sqf) schedules alerts. |
 
-- **lifeline/fn_config.sqf** sets the coordinates, timers, damage threshold and ticket pool. Set `LL_drill = false` to remove practice actions, bonus kits and the return shortcut.
-- **lifeline/fn_layout.sqf** creates markers, facilities, supply boxes and vehicles. Replace it for another terrain and keep a valid `respawn_west` marker.
-- **lifeline/fn_server.sqf**, **fn_handle.sqf** and **fn_update.sqf** manage the server ledger. **fn_request.sqf** checks the requesting player's network owner. **fn_publish.sqf** distributes case snapshots.
-- **lifeline/fn_client.sqf**, **fn_bind.sqf**, **fn_actions.sqf**, **fn_transport.sqf** and **fn_effect.sqf** handle local actions, player damage and effects.
-- For another mission, merge the two init hooks and the definitions in `description.ext`. Keep vanilla Revive disabled. Merge existing remote execution allowlists carefully. Use one WEST ticket pool and avoid competing damage handlers. The sample targets trusted co-op groups, with client-reported hits and client-side hold durations.
+## Build and verify
 
-### Rebuild
+Run from the repository root with Node.js 18 or newer. No package installation is needed.
 
-With Node.js 18+ run `node tools/pack.cjs` from this folder. It packs the SQM, EXT, SQF and HPP files, reads them back and checks the archive against the originals. Copy the new PBO into MPMissions while the mission is stopped. Node is only a build tool. Eden's multiplayer export is another option.
+```sh
+node tools/pack.cjs
+```
 
-### Dedicated-server check
+The [packer](tools/pack.cjs) reads only `LIFELINE_07.Stratis/`, checks the diagram and required sound assets, writes the uncompressed PBO and verifies its contents and checksum. The explicit form `node tools/pack.cjs 07` also works. Rebuild after source changes and copy the new PBO to the host before testing.
 
-`tools/smoke.sqf` is a development test. In a disposable copy append it to `initServer.sqf`, pack the copy, and run it alone on an empty local server with persistent mode and `-autoInit`. It spawns an AI test medic, calls server handlers directly, moves vehicles and consumes tickets. Look for `LLTEST` in the RPT. Expect six slots, truck load and unload, a single refund, expiry, helicopter loading, and a final ledger of one saved, two lost and ten tickets. Never append this test to the copy used for play.
+The mission already contains its runtime assets. `Rsc/`, `artwork/` and `logo/` hold source material. The optional C# sound generators in `tools/` use a local Windows Audacity library and overwrite their corresponding OGG files. Run them in a scratch copy when designing sounds.
 
-In the local Arma 3 2.22 tests the dedicated server printed an early `a3_characters_f` warning before mission initialization and then started the Stratis mission. Check for `LIFELINE server ready` after the mission starts. These tests cover server logic only. Client input, loadouts, networking with real players and the respawn UI require a multiplayer playtest.
+### Regression testing
+
+[tools/smoke07.sqf](tools/smoke07.sqf) is a dedicated-server test harness. It creates units, exercises procedures and changes mission settings. Keep it out of the playable release.
+
+1. In a separate working copy, append the harness to the mission's `initServer.sqf` on a new line. Build that copy and run it on an isolated Arma 3 server.
+2. Check the server RPT for `LLTEST FINISHED`, search for `LLTEST FAIL` and script errors, and review `LLTEST BALANCE` for changes in survival timing.
+3. With the normal release, test a player handoff, a second medic joining during transport, an interrupted procedure, a full hospital and eventual ticket recovery. Check audio timing, readable controls and patient poses on a real client.
+
+Only the current playable release is kept in the working tree. Earlier missions, guides and tools remain available in Git history. To inspect the last multi-version snapshot separately, run `git worktree add --detach ../LIFELINE-archive 4f3179f`.
