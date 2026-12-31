@@ -1,5 +1,7 @@
 # LIFELINE
 
+**LIFELINE 0.6.10 - Stratis** extends monitor warnings and the no-pulse alarm to 72 metres. Routine pulse beeps retain their variable pitch and 36-metre range. The original defibrillator charging sound is unchanged. See the [field guide](FIELD-GUIDE-0610.md). Build with `node tools/pack.cjs 0610`.
+
 **LIFELINE 0.6.9 - Stratis** replaces oxygen and breathing sweeps with fixed-pitch beep patterns. See the [field guide](FIELD-GUIDE-069.md). Build with `node tools/pack.cjs 069`.
 
 **LIFELINE 0.6.8 - Stratis** raises sound effect volumes by 50% and triples their ranges. See the [field guide](FIELD-GUIDE-068.md). Build with `node tools/pack.cjs 068`.
