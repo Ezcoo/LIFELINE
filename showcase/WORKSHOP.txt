@@ -1,0 +1,41 @@
+[h1]LIFELINE | First Response[/h1]
+[b]Altis • 1–6 players • Vanilla Arma 3 • No required mods[/b]
+
+Your casualty is aboard your transport. The hospital is up the road. Who is watching the monitor?
+
+Learn the full evacuation loop in three guided rescues on Altis. Each call is harder than the last. The instructor checks what your team actually completes, from controlling a bleed to keeping a patient alive en route.
+
+[h2]Live Dispatch[/h2]
+Ready to take calls on your own? Start at the hospital and respond to five randomized incidents. Read the chart, choose your treatments and hold the patient stable for eight seconds before handoff. Keep treating during the drive. Your team earns a rescue when the patient recovers in hospital. Play another shift for a new mix of locations and injuries.
+
+[h2]Three calls, increasing difficulty[/h2]
+[list]
+[*][b]First pickup[/b] — Examine a casualty, control bleeding, set triage priority, dispatch a vehicle and run a manual pressure check during transport.
+[*][b]Uneven breathing[/b] — Compare chest sounds, manage an infusion, watch medication effects and check the trend plots. Continue breathing support aboard.
+[*][b]No pulse[/b] — Coordinate CPR and the defibrillator, watch for deterioration after the pulse returns and get the patient to a hospital bed.
+[/list]
+
+[h2]One patient, several medics[/h2]
+[b]Multiple medics can treat the same patient simultaneously.[/b] Connect the monitor while your partner examines the wound. Split airway care and fluids. Drive while another player treats in the cabin. The whole crew shares progress.
+
+Solo? Host a multiplayer game by yourself. Every slot is a medic. Park the vehicle along the route, stay in the driver's seat and select [b]Treat aboard[/b].
+
+[h2]Choose your response team[/h2]
+After loading into the mission, choose a team, select Guided Training or Live Dispatch and press [b]Confirm selection[/b]. The first confirmation sets the team and mode for everyone, including late joiners.
+
+[list]
+[*][b]Military • Altis Airport[/b] — Transport patients along the runway to a field hospital. Choose the HEMTT, Ghost Hawk or Hunter. Base game only.
+[*][b]Civilian • Kavala[/b] — Work as paramedics and drive an ambulance through town to Kavala's main hospital. Enter the courtyard from the west. Patients ride on the two stretchers. [b]Requires Laws of War DLC.[/b]
+[/list]
+
+Load directly within 12 metres of a parked vehicle or drag or carry closer. Park inside the hospital circle. A medic aboard or beside the vehicle can admit the patient directly. You can also unload for a handover on foot.
+
+[h2]Start here[/h2]
+Host the Altis mission in multiplayer. In Guided Training, at the orange cones, scroll to [b]Start guided call[/b]. Follow the instructor. Open the in-game medical guide for help. You can retry a lost case without repeating earlier calls.
+
+[h2]Build your own evacuation mission[/h2]
+In the full system a wounded player can return to base while an AI carries on the same medical case. This showcase uses AI casualties from the start so the whole team can learn together. Use the base mission to bring the system to your own operation.
+
+[url=https://github.com/Ezcoo/LIFELINE]Get the SQF source, field guide and programmer documentation[/url]
+
+This is a fictional game simulation. It is unsuitable for medical training.
