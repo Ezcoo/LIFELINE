@@ -54,7 +54,7 @@ On **Monitor**, select **Cycle BP** to run the full 11.78-second cuff recording.
 
 The header shows the latest sampled pulse, oxygen and respiration with a separate age for blood pressure. Return to **Chart** for the team log and the last examined pain response. Re-examine to refresh it. An unresponsive patient's pain response reads *Unclear*.
 
-Select a medication on the left and press **Give** to start a four-second action. Switching tabs keeps the procedure running. **Interrupt** cancels an unfinished procedure. Each completed action consumes one stock item and adds 100 simulated units to the pending amount.
+Select a medication on the left and press **Give** to start a four-second action. Switching tabs keeps the procedure running. **Interrupt** cancels an unfinished procedure. Each completed action adds 100 simulated units to the pending amount.
 
 - **Pending** shows what has yet to take effect. Poor circulation delays uptake.
 - **Active** shows current simulated exposure. Bars fill at 150 units. The number continues beyond the scale. Cold or poor circulation slows clearance.
@@ -80,9 +80,11 @@ These props are visual only. They consume no inventory or passenger slots. Each 
 
 ## Loading a patient
 
-After **Prepare MEDEVAC**, drag or carry the patient to a parked vehicle. Stay on foot and scroll to **Load patient (assigned or nearest)** within 12 metres. An assigned vehicle takes priority. Without an assignment the nearest suitable transport with an available cargo seat is used. If loading fails you keep hold of the patient. Boarding yourself still sets the patient down outside.
+After **Prepare MEDEVAC**, aim at the patient and hold **Load patient (assigned or nearest)** when you and the patient are within 12 metres of a parked vehicle. Otherwise drag or carry closer and load from the scroll menu. An assigned vehicle takes priority. Without an assignment the nearest suitable transport with an available cargo seat is used. If loading fails you keep hold of the patient. Boarding yourself still sets the patient down outside.
 
-Each loaded patient holds a specific cargo seat until unloaded or lost. Use **Unload** beside the parked transport to free the seat. Dispatch reservations still apply to waiting patients. Only regular cargo seats count toward patient capacity. The HEMTT has 15 of these. Its two firing positions remain available to other passengers.
+At the field hospital, park within the green circle and select **Admit [patient] from vehicle**. A medic can do this aboard or on foot within 12 m of the vehicle. Each admission requires a pulse and an open bed. If either is missing, keep treating aboard. Unloading and admitting on foot remains available.
+
+Each loaded patient holds a specific cargo seat until admitted, unloaded or lost. Use **Unload** beside the parked transport to free the seat. Dispatch reservations still apply to waiting patients. The Laws of War ambulance van uses only its two stretchers. If both are occupied, free a stretcher or bring another transport. Other vehicles use regular cargo seats. The HEMTT has 15 of these. Its two firing positions remain available to other passengers.
 
 ## Device sounds
 
@@ -144,7 +146,7 @@ Choose **Crystalloid**, **Blood** or **Plasma** to mount one bag on the patient.
 
 The totals labelled **C**, **B** and **P** count delivered game units for each product. Crystalloid adds less retained volume and more dilution. Blood reduces accumulated dilution. Plasma has an intermediate balance. Excess volume can impair breathing. A full reservoir does not tell you how much the patient needs.
 
-The patient's line, pending and active levels, and delivery totals persist through handoff and vehicle transfers. Supplies belong to the medic. Refill at a supply crate. Field treatment ends on hospital admission. Dispatch and hospital controls follow the [v0.5 guide](FIELD-GUIDE-05.md).
+The patient's line, pending and active levels, and delivery totals persist through handoff and vehicle transfers. Supplies are unlimited by default. Each IV bag still empties and the defibrillator still needs charging before each shock. In finite mode, refill your stock at a supply crate and carry First Aid Kits for dressings. Field treatment ends on hospital admission. See the [mission guide](README.md#play-your-first-evacuation) for dispatch and hospital controls.
 
 ## Quick playtest
 
