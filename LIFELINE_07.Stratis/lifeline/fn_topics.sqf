@@ -8,11 +8,11 @@
     ["Assessment","Reading a patient",[
         ["Two different clocks","The exam records skin, response, pain and wounds.","Monitor refreshes numbers about every two seconds.","Check the age of both before trusting a finding."],
         ["A changing picture","Injuries can overlap. A dry limb can coexist with","hidden blood loss. A falling pressure trend can","matter even if the last exam looked reassuring."],
-        ["Work as a team","Each player can perform one procedure at a time.","Read Team log to avoid spending supplies twice.","Leave the patient or press Interrupt to cancel."]
+        ["Work as a team","Each player can perform one procedure at a time.","Read Team log to avoid duplicate treatments.","Leave the patient or press Interrupt to cancel."]
     ]],
     ["Body & bleeding","The body survey",[
         ["Read the figure","The figure faces you. Its right arm is on your left.","Select a region to highlight the recorded finding.","Head and chest observations come from the exam."],
-        ["Local effects","A dressing spends a First Aid Kit on one limb.","A tourniquet blocks simulated flow at that site.","Removing it can expose continuing bleeding."],
+        ["Local effects",(if (LL_unlimitedSupplies) then {"Apply a dressing to the selected limb."} else {"A dressing spends a First Aid Kit on one limb."}),"A tourniquet blocks simulated flow at that site.","Removing it can expose continuing bleeding."],
         ["Recheck all four limbs","Multiple wounds can bleed at once. A procedure","can be performed on the wrong side. Examine","again to see whether the finding has changed."]
     ]],
     ["Airway & chest","Breathing and fatigue",[
@@ -71,7 +71,7 @@
         ["After arrest","Restored circulation can remain weak.","Watch for a second decline. Repeat the exam","as skin and responsiveness may recover slowly."]
     ]],
     ["Hospital & review","Closing the field case",[
-        ["Admission","Stop inside the green circle and dismount.","Unload onto clear ground on your right. A medic","can admit a patient with circulation to a free bed."],
+        ["Admission","Park inside the green hospital circle.","A medic aboard or beside the vehicle can admit","a patient with circulation directly to a free bed."],
         ["Capacity","Full beds leave the patient in your care. Retry","Admit when a bed opens. One ticket returns","when recovery finishes, not at admission."],
         ["Training review","Scroll to Case debrief after closure. Compare","your findings with the injuries, team actions","and changes in the simulated vital signs."]
     ]]

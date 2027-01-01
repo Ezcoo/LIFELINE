@@ -8,6 +8,12 @@ The mission runs entirely in SQF with packaged sounds and artwork. No ACE, KAT, 
 
 [Download the mission](LIFELINE_07.Stratis.pbo) · [Read the field guide](FIELD-GUIDE-07.md) · [Browse the source](LIFELINE_07.Stratis/) · [Programmer guide](#programmer-guide)
 
+Treatment supplies are unlimited by default across Stratis, Guided Training and Live Dispatch. To use finite inventory, set `LL_unlimitedSupplies = false;` in [fn_config.sqf](LIFELINE_07.Stratis/lifeline/fn_config.sqf) and rebuild the mission. In finite mode, `LL_supplies` defines each medic's stock and pressure dressings consume First Aid Kits.
+
+## Altis showcase
+
+[LIFELINE | First Response](showcase/README.md) is a separate solo and co-op mission. Choose **Guided Training** for three increasingly difficult calls or **Live Dispatch** for a five-call shift with randomized incidents. Multiple medics can treat one patient together. After loading into Altis, choose **Military** for the airport field hospital or **Civilian** for an ambulance run to Kavala Hospital (Laws of War DLC). The first confirmed choice sets the team and mode for the session. [Download the showcase](LIFELINE_Showcase.Altis.pbo) or build it with `node tools/pack.cjs showcase`. For integration in your own scenario, start with the regular mission below.
+
 ## Play your first evacuation
 
 1. Copy `LIFELINE_07.Stratis.pbo` into the Arma 3 installation's `MPMissions` directory. For a dedicated server, use the server's directory and the mission template `LIFELINE_07.Stratis`.
@@ -15,14 +21,14 @@ The mission runs entirely in SQF with packaged sounds and artwork. No ACE, KAT, 
 3. At the pickup cones, use the scroll menu to **Spawn practice casualty**. Aim at the casualty and hold **Patient chart**. Select **Physical exam**, then **Start**.
 4. Compare both sides of the chest in **Scope**. Connect the monitor, treat the patient and check **Trends**. Repeat the physical exam to refresh what you can see and feel.
 5. Close the chart. **Request MEDEVAC** opens a transport request. Use **MEDEVAC dispatch** to assign a vehicle. **Prepare MEDEVAC** commits the handoff and spends one ticket.
-6. Carry, drag or load the patient. A passenger can reopen the chart aboard. Drivers should park before treating. At the green hospital circle, unload the patient and choose **Admit to hospital**.
+6. Carry, drag or load the patient. A passenger can reopen the chart aboard. Drivers should park before treating. Park inside the green hospital circle. From your seat or beside the vehicle, scroll to **Admit [patient] from vehicle**. You can also unload first and use **Admit to hospital**.
 7. Open **Case debrief** to compare your observations and interventions with the simulated injuries. Try **Practice cardiac arrest** for a different starting condition.
 
 ### What counts as a save?
 
 West starts with **12 tickets**. A medic can return an examined, stable player to duty in the field without spending a ticket. Evacuation costs one ticket, including in practice. The team earns it back when recovery finishes.
 
-Admission requires an evacuated patient with circulation, on the ground within **25 m** of the hospital. Each of the **two beds** takes **90 seconds** to clear. If both are occupied, the patient remains in your care. The dispatch map helps the team plan the next arrival.
+Admission requires an evacuated patient with circulation, either on foot or aboard a parked, grounded transport within **25 m** of the hospital. For direct admission the medic must be aboard or within **12 m** of that vehicle. Each of the **two beds** takes **90 seconds** to clear. If both are occupied, the patient remains in your care. The dispatch map helps the team plan the next arrival.
 
 ### Reading the patient
 
@@ -30,7 +36,7 @@ Admission requires an evacuated patient with circulation, on the ground within *
 | --- | --- |
 | Chart and Body | Last physical findings, limb status, triage and the team's action log. An old exam can disagree with the live monitor. |
 | Monitor and Defib | Electrical activity, pulse, breathing, alarms and charge status. An electrical trace can coexist with no detectable pulse. |
-| Meds | Pending and active drug effects, remaining supplies, infusion contents and flow. Treatment keeps acting during transport. |
+| Meds | Pending and active drug effects, stock counts in finite mode, infusion contents and flow. Treatment keeps acting during transport. |
 | Trends | Five, ten or fifteen minutes of observations. Gold lines mark procedures. Gaps indicate missing samples. Pressure points use the cuff time. |
 | Scope | Five listening sites. The examiner hears the stethoscope privately. Nearby players can hear equipment and monitor alarms. |
 | Guide | In-game reference for controls, simulation and evacuation. |
@@ -68,7 +74,7 @@ A patient can die during any active field stage. Admission removes the active ca
 
 1. A chart action sends an operation, case ID, body and optional limb to [fn_request.sqf](LIFELINE_07.Stratis/lifeline/fn_request.sqf). The server checks that the sender owns the player object.
 2. [fn_handle.sqf](LIFELINE_07.Stratis/lifeline/fn_handle.sqf) validates the requested operation and its context. Timed procedures enter `LL_jobs`. Each responder can have one active job. Multiple responders can work on a patient.
-3. [fn_jobs.sqf](LIFELINE_07.Stratis/lifeline/fn_jobs.sqf) rechecks case, body, vehicle and access. Moving out of reach can interrupt work. [fn_care.sqf](LIFELINE_07.Stratis/lifeline/fn_care.sqf) applies a completed procedure and consumes supplies.
+3. [fn_jobs.sqf](LIFELINE_07.Stratis/lifeline/fn_jobs.sqf) rechecks case, body, vehicle and access. Moving out of reach can interrupt work. [fn_care.sqf](LIFELINE_07.Stratis/lifeline/fn_care.sqf) applies a completed procedure and consumes supplies only in finite mode.
 4. [fn_step.sqf](LIFELINE_07.Stratis/lifeline/fn_step.sqf) recalculates the patient. A zero-duration step updates immediate effects without advancing time. Later ticks integrate drug uptake, fluid delivery, blood loss, ventilation, oxygen debt, rhythm and reserve.
 5. [fn_sample.sqf](LIFELINE_07.Stratis/lifeline/fn_sample.sqf) records observations. [fn_publish.sqf](LIFELINE_07.Stratis/lifeline/fn_publish.sqf) shares the public snapshot. [fn_effect.sqf](LIFELINE_07.Stratis/lifeline/fn_effect.sqf) accepts server-originated effects for local playback and object-local operations.
 

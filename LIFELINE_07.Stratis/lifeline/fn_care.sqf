@@ -4,9 +4,7 @@ _entry params ["_op","_title","_seconds","_slot","_medic"];
 if (_medic && {!(_actor getUnitTrait "Medic")}) exitWith {"Medic required"};
 private _lineError = [_r,_op] call LL_fnc_lineCheck;
 if (_lineError != "") exitWith {_lineError};
-private _stock = +(_actor getVariable ["LL_stock",LL_supplies]);
-if (_slot >= 0 && {_stock select _slot < 1}) exitWith {"Supply depleted"};
-if (_slot == -2 && {!("FirstAidKit" in items _actor)}) exitWith {"No First Aid Kit"};
+if (([_actor,_slot] call LL_fnc_supplyCount) == 0) exitWith {"Supply depleted"};
 private _m = _r select 13;
 private _s = _r select 6;
 private _now = serverTime;
@@ -16,11 +14,12 @@ private _wasArrest = _r select 8;
 private _ready = _r select 11;
 if (_op == "arm" && {_ready select 1 > _now}) exitWith {"Already charged"};
 if (_op == "resuscitate" && {_ready select 0 != _actor || {_ready select 1 <= _now}}) exitWith {"Charge unavailable"};
-if (_slot >= 0) then {
+if (!LL_unlimitedSupplies && {_slot >= 0}) then {
+    private _stock = +(_actor getVariable ["LL_stock",LL_supplies]);
     _stock set [_slot,(_stock select _slot)-1];
     _actor setVariable ["LL_stock",_stock,true];
 };
-if (_slot == -2) then {["kit",_actor] remoteExecCall ["LL_fnc_effect",owner _actor]};
+if (!LL_unlimitedSupplies && {_slot == -2}) then {["kit",_actor] remoteExecCall ["LL_fnc_effect",owner _actor]};
 // Public equipment follows the case across body replacements. No inventory
 // or hidden injury data is needed to reconstruct the scene on late join.
 private _gear = _s select 14;

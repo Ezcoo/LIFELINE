@@ -159,7 +159,7 @@ while {!isNull _d && {_d getVariable "LL_page" == _page} && {alive player}} do {
         private _job = player getVariable ["LL_job",[]];
         private _busy = count _job > 0;
         private _site = _d getVariable "LL_site";
-        private _stock = player getVariable ["LL_stock",LL_supplies];
+        private _charges = [player,1] call LL_fnc_supplyCount;
         (_r select 11) params ["_owner","_until"];
         private _armed = _until > serverTime;
         _stop ctrlEnable _busy;
@@ -170,10 +170,9 @@ while {!isNull _d && {_d getVariable "LL_page" == _page} && {alive player}} do {
             _x params ["_button","_entry"];
             _entry params ["_key","_name","_duration","_slot","_medic"];
             private _ok = !_busy && {!_medic || {player getUnitTrait "Medic"}};
-            if (_slot >= 0) then {_ok = _ok && {_stock select _slot > 0}};
-            if (_slot == -2) then {_ok = _ok && {"FirstAidKit" in items player}};
+            _ok = _ok && {([player,_slot] call LL_fnc_supplyCount) != 0};
             if (_key in ["tourniquet","bandage","loosen"]) then {_ok = _ok && {_site in [0,1,2,3]}};
-            if (_key == "arm") then {_ok = _ok && {!_armed && {_stock select 1 > 0}}};
+            if (_key == "arm") then {_ok = _ok && {!_armed && {_charges != 0}}};
             if (_key == "resuscitate") then {_ok = _ok && {_armed && {_owner == player}}};
             if (_key == "cuff") then {_ok = _ok && {(_r select 6 select 13) isEqualTo []}};
             if (_key == "monitor") then {_ok = _ok && {!_linked}};
@@ -229,7 +228,7 @@ while {!isNull _d && {_d getVariable "LL_page" == _page} && {alive player}} do {
             } else {
                 private _charging = _busy && {_job select 0 == _id} && {_job select 1 == "Charge defibrillator"};
                 private _fraction = if (_armed) then {(_until-serverTime)/LL_readyTime} else {if (_charging) then {1-((_job select 2)-serverTime)/LL_chargeTime} else {0}};
-                _readout ctrlSetText (if (_armed) then {format ["  READY    /    %1 s    /    %2",ceil (_until-serverTime),name _owner]} else {if (_charging) then {"  CHARGING"} else {format ["  STANDBY    /    %1 charges",_stock select 1]}});
+                _readout ctrlSetText (if (_armed) then {format ["  READY    /    %1 s    /    %2",ceil (_until-serverTime),name _owner]} else {if (_charging) then {"  CHARGING"} else {if (_charges < 0) then {"  STANDBY    /    Unlimited"} else {format ["  STANDBY    /    %1 charges",_charges]}}});
                 _bar ctrlSetPosition [0.5-0.62*_scale,0.5-0.015*_scale,1.24*_scale*(0.001 max (1 min _fraction)),0.026*_scale];
                 _bar ctrlCommit 0;
                 _rhythmText ctrlSetText format ["CPR    %1 s      /      Ventilation    %2 s      /      Oxygen    %3 s",0 max ceil ((_support param [0,0])-serverTime),0 max ceil ((_support param [1,0])-serverTime),0 max ceil ((_support param [2,0])-serverTime)];

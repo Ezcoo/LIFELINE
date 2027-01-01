@@ -47,7 +47,7 @@ _unit addAction ["<t color='#63E6BE'>LIFELINE  /  Put down patient</t>",{
 },nil,12,true,true,"","_this == _target && {LL_moving != ''}"];
 _unit addAction ["LIFELINE  /  Refill medic supplies",{
     [player,"supply"] remoteExecCall ["LL_fnc_request",2];
-},nil,1.2,false,true,"","_this == _target && {_this getUnitTrait 'Medic'} && {vehicle _this == _this} && {(_this nearObjects ['Box_NATO_Support_F',5]) findIf {_x getVariable ['LL_depot',false]} >= 0}"];
+},nil,1.2,false,true,"","!LL_unlimitedSupplies && {_this == _target} && {_this getUnitTrait 'Medic'} && {vehicle _this == _this} && {(_this nearObjects ['Box_NATO_Support_F',5]) findIf {_x getVariable ['LL_depot',false]} >= 0}"];
 _unit addAction ["<t color='#63E6BE'>LIFELINE  /  MEDEVAC dispatch</t>",{
     [] spawn LL_fnc_console;
 },nil,0.6,false,true,"","_this == _target && {lifeState _this != 'INCAPACITATED'}"];

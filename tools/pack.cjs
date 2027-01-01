@@ -2,10 +2,11 @@
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const root = path.join(__dirname, "..");
 const version = "07";
-if(process.argv.length > 3 || (process.argv[2] && process.argv[2] !== version))
-  throw Error("Usage: node tools/pack.cjs [07]");
-const name = "LIFELINE_" + version + ".Stratis";
-const src = path.join(root,name);
+const showcase = process.argv[2] === "showcase";
+if(process.argv.length > 3 || (!showcase && process.argv[2] && process.argv[2] !== version))
+  throw Error("Usage: node tools/pack.cjs [07|showcase]");
+const name = showcase ? "LIFELINE_Showcase.Altis" : "LIFELINE_" + version + ".Stratis";
+const src = showcase ? require("./showcase.cjs")(root,name) : path.join(root,name);
 function collect(dir) {
   return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>{
     const f=path.join(dir,e.name);
@@ -15,7 +16,8 @@ function collect(dir) {
   });
 }
 const files=collect(src).sort((a,b)=>a.key.localeCompare(b.key));
-const cues=["alert","charge","confirm","pulse","ready","beat","nopulse","bp_monitor","velcro","heart","breath","rough"];
+const cues=["alert","charge","confirm","pulse","ready","beat","nopulse","bp_monitor_1","velcro","heart","breath","rough"];
+if(showcase) cues.push("step_new","step_done");
 for(const m of ["pulse","oxygen","resp","bp"]) cues.push(m+"_warn",m+"_critical");
 if(!files.some(f=>f.key==="body.jpg" && f.data.readUInt16BE()===0xffd8)) throw Error("Missing body diagram");
 for(const cue of cues) {

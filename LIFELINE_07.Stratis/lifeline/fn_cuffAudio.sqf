@@ -1,7 +1,7 @@
 // Join an active cycle at its current position after moving or entering a vehicle.
 if (!hasInterface) exitWith {};
 private _playing = createHashMap;
-private _file = getMissionPath "sfx\bp_monitor.ogg";
+private _file = getMissionPath "sfx\bp_monitor_1.ogg";
 while {true} do {
     private _wanted = [];
     {

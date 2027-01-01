@@ -45,6 +45,7 @@ class CfgFunctions
             class request {};
             class handle {};
             class care {};
+            class supplyCount {};
             class options {};
             class model {};
             class step {};
@@ -88,6 +89,7 @@ class CfgFunctions
             class bind {};
             class actions {};
             class transport {};
+            class canAdmitFrom {};
         };
     };
 };

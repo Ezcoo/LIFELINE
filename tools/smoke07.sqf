@@ -25,6 +25,14 @@
     [count LL_gear == 0,"no equipment on untouched patient"] call _check;
     private _r = LL_cases select 0;
     [count (LL_board select 0 select 0) == 13 && {(LL_board select 0 select 0 select 6 select 2) isEqualTo []},"model private"] call _check;
+    private _emptyStock = LL_supplies apply {0};
+    _med setVariable ["LL_stock",+_emptyStock];
+    while {"FirstAidKit" in items _med} do {_med removeItem "FirstAidKit"};
+    [LL_unlimitedSupplies && {([_med,-2] call LL_fnc_supplyCount) == -1},"default unlimited dressings without a kit"] call _check;
+    LL_unlimitedSupplies = false;
+    {[_med,_x,1,_r select 0] call LL_fnc_handle} forEach ["pain","arm","fluid","bandage"];
+    [LL_jobs isEqualTo [],"finite empty stock blocks treatment"] call _check;
+    LL_unlimitedSupplies = true;
     [_med,"fluid",1,_r select 0] call LL_fnc_handle;
     [_med,"interrupt",1] call LL_fnc_handle;
     [count LL_jobs == 0 && {((_r select 13) get "line") isEqualTo []},"interrupt"] call _check;
@@ -47,7 +55,7 @@
     ["examine",1] call _do;
     [count (_r select 6 select 1) == 6,"exam"] call _check;
     ["monitor",1] call _do;
-    [fileExists "sfx\bp_monitor.ogg","cuff recording"] call _check;
+    [fileExists "sfx\bp_monitor_1.ogg","cuff recording"] call _check;
     [isClass (configFile >> "RscMapControl"),"map control"] call _check;
     [{getText (configFile >> "CfgMarkers" >> _x >> "icon") != ""} count ["mil_pickup","b_med","b_air","b_motor_inf"] == 4,"dispatch icons"] call _check;
     [_med,"cuff",1,_body] call LL_fnc_handle;
@@ -232,6 +240,16 @@
     (LL_cases select 1 select 0) setPosATL [1708,5702,0];
     sleep 2;
     [(_r select 6 select 0) > (_r select 6 select 7),"monitor updates independently"] call _check;
+    [_med,"admit",1,_heli] call LL_fnc_handle;
+    [count LL_beds == 0 && {vehicle _p1 == _truck},"reject wrong admitting vehicle"] call _check;
+    _med setPosATL LL_pickup;
+    [_med,"admit",1,_truck] call LL_fnc_handle;
+    [count LL_beds == 0 && {vehicle _p1 == _truck},"reject remote medic"] call _check;
+    _med setPosATL [1708,5700,0];
+    _r set [8,true];
+    [_med,"admit",1,_truck] call LL_fnc_handle;
+    _r set [8,false];
+    [count LL_beds == 0 && {vehicle _p1 == _truck},"no direct admission in arrest"] call _check;
     [_med,"unload",1,_truck] call LL_fnc_handle;
 
     [_seat1 >= 0 && {!(_truck lockedCargo _seat1)} && {LL_seatLocks isEqualTo []},"all cargo locks released"] call _check;
@@ -239,11 +257,17 @@
     [count (LL_gear get 1 select 1) == 3 && {isNull attachedTo (LL_gear get 1 select 1 select 0)},"gear redeployed after unload"] call _check;
     [isNull (LL_cases select 0 select 12 select 1),"unload releases asset"] call _check;
     [_med,"admit",1] call LL_fnc_handle;
-    [_med,"admit",2] call LL_fnc_handle;
+    [_med,"load",2,_truck] call LL_fnc_handle;
+    private _waitBody = LL_cases select 0 select 0;
+    private _waitSeat = _truck getCargoIndex _waitBody;
+    [_med,"admit",2,_truck] call LL_fnc_handle;
+    [_waitSeat >= 0 && {vehicle _waitBody == _truck} && {_truck lockedCargo _waitSeat},"full hospital preserves patient and seat"] call _check;
     [count LL_beds == 1 && {count LL_cases == 1} && {LL_board select 3 == 10} && {LL_saved == 0},"capacity and deferred ticket"] call _check;
     sleep 5;
-    [_med,"admit",2] call LL_fnc_handle;
-    [_med,"admit",2] call LL_fnc_handle;
+    [_med,"admit",2,_truck] call LL_fnc_handle;
+    [_med,"admit",2,_truck] call LL_fnc_handle;
+    sleep 0.6;
+    [_waitSeat >= 0 && {!(_truck lockedCargo _waitSeat)} && {isNull _waitBody},"direct admission frees cargo seat"] call _check;
     call _syncGear;
     [count LL_gear == 0,"gear removed on admission"] call _check;
     [count LL_cases == 0 && {LL_saved == 1} && {count LL_beds == 1},"waiting patient admitted"] call _check;
@@ -257,6 +281,7 @@
     call _syncGear;
     [count LL_gear == 1,"reconstruct gear from current board"] call _check;
     ["resuscitate",3] call _do;
+    [(_med getVariable "LL_stock") isEqualTo _emptyStock,"zero stock supports treatment and shocks without consumption"] call _check;
     [!(LL_cases select 0 select 8),"VF converted"] call _check;
     [count LL_reports == 2 && {count (LL_reports select 0 select 1) > 0},"closed case debrief"] call _check;
     {
@@ -512,7 +537,7 @@
     _observer disableAI "PATH";
     _observer setUnitTrait ["Medic",false];
     private _gains = [LL_cuffVolume,LL_velcroVolume,LL_warningVolume,LL_criticalVolume,LL_toneVolume,LL_alarmVolume,LL_deviceVolume,LL_pulseVolume];
-    private _expectedGains = [0.375,0.585,0.84,1.02,0.48,0.39,0.975,0.63];
+    private _expectedGains = [0.300,0.585,0.84,1.02,0.48,0.39,0.975,0.63];
     [({abs ((_gains select _x)-(_expectedGains select _x)) > 0.0001} count [0,1,2,3,4,5,6,7]) == 0,"all sound volumes scaled"] call _check;
     [([LL_cuffRange,LL_velcroRange,LL_monitorRange,LL_deviceRange,LL_warningRange] isEqualTo [18,18,36,42,72]) && {LL_loadRange == 12},"extended monitor warnings only"] call _check;
     {

@@ -10,4 +10,10 @@ private _slots = [];
         _slots pushBackUnique _index;
     };
 } forEach fullCrew [_veh,"cargo",true];
-_slots
+// Patient animations identify the van's two stretcher indices even when
+// both are occupied. Never fall back to a medic or co-driver position.
+private _stretchers = [];
+{
+    if ((toLower _x) find "patient_van_02_medevac_" == 0) then {_stretchers pushBack _forEachIndex};
+} forEach getArray (configOf _veh >> "cargoAction");
+if (_stretchers isEqualTo []) then {_slots} else {_stretchers select {_x in _slots}}

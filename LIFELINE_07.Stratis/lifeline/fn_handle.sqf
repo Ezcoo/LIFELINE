@@ -56,7 +56,7 @@ if (_op == "drop") exitWith {
 };
 if (_op == "loadMoving" && {_moving < 0 || {LL_cases select _moving select 1 != _id}}) exitWith {};
 if (_moving >= 0 && {!(_op in ["hit","loadMoving"])}) exitWith {"Put down your patient first." call _tell};
-if (_self >= 0 || {vehicle _actor != _actor && {!(_op in LL_careOps)}}) exitWith {};
+if (_self >= 0 || {vehicle _actor != _actor && {_op != "admit"} && {!(_op in LL_careOps)}}) exitWith {};
 private _medic = _actor getUnitTrait "Medic";
 if (_op in ["hit","exercise","drill","arrestDrill"]) exitWith {
     if (_op != "hit" && {!LL_drill}) exitWith {};
@@ -78,6 +78,7 @@ if (_op in ["hit","exercise","drill","arrestDrill"]) exitWith {
 };
 if (lifeState _actor == "INCAPACITATED") exitWith {};
 if (_op == "supply") exitWith {
+    if (LL_unlimitedSupplies) exitWith {};
     if (!_medic || {((_actor nearObjects ["Box_NATO_Support_F",5]) findIf {_x getVariable ["LL_depot",false]}) < 0}) exitWith {
         "Medic must stand near a marked supply crate." call _tell;
     };
@@ -108,13 +109,12 @@ if (_op in LL_careOps) exitWith {
     private _entry = LL_catalog select (LL_careOps find _op);
     _entry params ["_key","_title","_duration","_slot","_needsMedic"];
     if (_needsMedic && {!_medic}) exitWith {"Medic required." call _tell};
-    private _stock = _actor getVariable ["LL_stock",LL_supplies];
-    if (_slot == -2 && {!("FirstAidKit" in items _actor)} || {_slot >= 0 && {_stock select _slot < 1}}) exitWith {"Out of supplies." call _tell};
+    if (([_actor,_slot] call LL_fnc_supplyCount) == 0) exitWith {"Out of supplies." call _tell};
     private _lineError = [_r,_op] call LL_fnc_lineCheck;
     if (_lineError != "") exitWith {_lineError call _tell};
     if (_op in (LL_bagOps+LL_lineOps) && {LL_jobs findIf {(_x select 1 select 1) == _id && {(_x select 3 select 0) in (LL_bagOps+LL_lineOps)}} >= 0}) exitWith {"The infusion line is being adjusted." call _tell};
     private _ready = _r select 11;
-    if (_op == "arm" && {(_stock select 1) < 1 || {_ready select 1 > serverTime} || {LL_jobs findIf {(_x select 1 select 1) == _id && {_x select 3 select 0 == "arm"}} >= 0}}) exitWith {"Check charge and batteries." call _tell};
+    if (_op == "arm" && {([_actor,1] call LL_fnc_supplyCount) == 0 || {_ready select 1 > serverTime} || {LL_jobs findIf {(_x select 1 select 1) == _id && {_x select 3 select 0 == "arm"}} >= 0}}) exitWith {"Check charge and batteries." call _tell};
     if (_op == "resuscitate" && {(_ready select 0) != _actor || {(_ready select 1) <= serverTime}}) exitWith {"No charge available to you." call _tell};
     if (_op == "arm") then {
         // Charging deploys the device even without a monitor connection.
@@ -141,7 +141,7 @@ if (_op in ["load","loadMoving","unload"]) exitWith {
         private _task = _r select 12;
         private _reserved = _task select 1;
         if (!isNull _reserved && {_reserved != _veh}) exitWith {"Bring the assigned vehicle or release it in dispatch." call _tell};
-        if (([_veh,LL_cases,_id] call LL_fnc_seats) < 1) exitWith {"No unreserved cargo seats." call _tell};
+        if (([_veh,LL_cases,_id] call LL_fnc_seats) < 1) exitWith {"No free patient seat or stretcher." call _tell};
         if (vehicle _u != _u || {_actor distance _u > 4} || {_u distance _veh > LL_loadRange}) exitWith {"Check the assignment, distance and free cargo seats." call _tell};
         // Arma sometimes refuses to seat a ragdoll. Seat a fresh stand-in before
         // incapacitating it and replace the old body only after confirming cargo.
@@ -179,7 +179,11 @@ if (_op in ["load","loadMoving","unload"]) exitWith {
         } else {"Unloading failed." call _tell};
     };
 };
-if (_actor distance _u > 4 || {vehicle _u != _u}) exitWith {"Move beside the unloaded patient." call _tell};
+private _direct = _op == "admit" && {vehicle _u != _u};
+if (_direct && {!([_actor,_u,_veh] call LL_fnc_canAdmitFrom)}) exitWith {
+    "A medic must be in or beside the parked transport inside the hospital circle." call _tell;
+};
+if (!_direct && {vehicle _actor != _actor || {_actor distance _u > 4} || {vehicle _u != _u} || {_op == "admit" && {!isNull _veh}}}) exitWith {"Move beside the unloaded patient." call _tell};
 if (!_medic) exitWith {"Medic required." call _tell};
 switch (_op) do {
     case "convert": {
@@ -212,8 +216,8 @@ switch (_op) do {
         format ["Case %1 returned to duty. No ticket spent.",_id] call _announce;
     };
     case "admit": {
-        if (_stage != "EVAC" || {_r select 8} || {_u distance LL_hospital > LL_radius}) exitWith {
-            "Admission requires circulation and an unloaded patient in the green circle." call _tell;
+        if (_stage != "EVAC" || {_r select 8} || {!_direct && {_u distance LL_hospital > LL_radius}}) exitWith {
+            "Admission requires circulation and a patient in the green circle." call _tell;
         };
         if (count LL_beds >= LL_bedCount) exitWith {
             format ["Hospital full. Keep treating. Next bed in %1 s.",ceil (0 max ((LL_beds select 0 select 2)-serverTime))] call _tell;
@@ -221,7 +225,10 @@ switch (_op) do {
         LL_cases deleteAt _index;
         [_r,"Admitted"] call LL_fnc_review;
         LL_beds pushBack [_id,_label,serverTime + LL_recoveryTime];
-        deleteVehicle _u;
+        if (_direct) then {
+            _veh deleteVehicleCrew _u;
+            [] call LL_fnc_seatLocks;
+        } else {deleteVehicle _u};
         format ["Case %1 admitted. Beds occupied %2/%3. Recovery in %4 s.",_id,count LL_beds,LL_bedCount,LL_recoveryTime] call _announce;
     };
 };

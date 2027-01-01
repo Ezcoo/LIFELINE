@@ -85,7 +85,6 @@ while {!isNull _d && {_d getVariable "LL_page" == 4} && {alive player}} do {
     private _r = _rows select _idx;
     (_r select 6) params ["_at","_exam","_v"];
     (_r select 6 select 11) params ["_active","_pending","_line","_total","_pairs"];
-    private _stock = player getVariable ["LL_stock",LL_supplies];
     private _selected = _d getVariable ["LL_drug",0];
     private _item = LL_drugs select _selected;
     private _job = player getVariable ["LL_job",[]];
@@ -98,7 +97,8 @@ while {!isNull _d && {_d getVariable "LL_page" == 4} && {alive player}} do {
         _x params ["_pick","_detail","_bar","_y"];
         private _i = _forEachIndex;
         private _a = _active select _i;
-        _pick ctrlSetText format ["%1   x%2",LL_drugs select _i select 1,_stock select (8+_i)];
+        private _count = [player,8+_i] call LL_fnc_supplyCount;
+        _pick ctrlSetText ((LL_drugs select _i select 1) + (if (_count < 0) then {""} else {format ["   x%1",_count]}));
         _pick ctrlSetBackgroundColor (if (_i == _selected) then {[0.08,0.39,0.38,1]} else {_panel});
         _detail ctrlSetText format [" Active %1  /  Pending %2",_a,_pending select _i];
         _bar ctrlSetPosition [0.5-0.338*_scale,0.5+(_y+0.048-0.49)*_scale,0.32*_scale*(1 min (_a/150)),0.016*_scale];
@@ -108,13 +108,13 @@ while {!isNull _d && {_d getVariable "LL_page" == 4} && {alive player}} do {
     _drug ctrlSetText format ["%1    /    %2",_item select 1,_item select 2];
     _hint ctrlSetText (_item select 5);
     _give ctrlSetText format ["GIVE   %1    /    4 s",toUpper (_item select 1)];
-    _give ctrlEnable (_can && {_stock select (8+_selected) > 0});
+    _give ctrlEnable (_can && {([player,8+_selected] call LL_fnc_supplyCount) != 0});
     private _mounted = count _line > 0;
     {
         private _i = _forEachIndex;
-        private _left = _stock select ([5,6,13] select _i);
-        _x ctrlSetText format ["%1  x%2",LL_bags select _i select 1,_left];
-        _x ctrlEnable (_can && {!_mounted} && {_left > 0});
+        private _left = [player,[5,6,13] select _i] call LL_fnc_supplyCount;
+        _x ctrlSetText ((LL_bags select _i select 1) + (if (_left < 0) then {""} else {format ["  x%1",_left]}));
+        _x ctrlEnable (_can && {!_mounted} && {_left != 0});
     } forEach _products;
     private _texts = [" Line free"," Select a bag"," to start flow.","",""];
     private _rate = -1;

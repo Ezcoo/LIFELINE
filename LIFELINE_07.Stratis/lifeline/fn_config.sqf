@@ -21,6 +21,8 @@ LL_gearRange = 100; // Local visual props only. Zero disables them.
 LL_gear = createHashMap;
 LL_maxCases = 16;
 LL_returnDelay = 5;
+// Set false to enforce per-medic stock and consume First Aid Kits for dressings.
+LL_unlimitedSupplies = true;
 // Airway, defibrillator, tourniquet, seal, oxygen, fluids, blood, blanket, five compounds, plasma.
 LL_supplies = [3,3,3,3,4,3,2,3,3,3,3,3,3,2];
 // Real medication names with fictional game parameters. Operation, label, role, uptake, clearance, panel hint.
@@ -48,7 +50,7 @@ LL_cuffDuration = 11.784; // Full 44.1 kHz recording
 LL_sfxGain = 1.5;
 LL_sfxDistance = 3;
 LL_velcroRange = 6 * LL_sfxDistance;
-LL_cuffVolume = 0.25 * LL_sfxGain;
+LL_cuffVolume = 0.20 * LL_sfxGain;
 LL_velcroVolume = 0.39 * LL_sfxGain;
 LL_medicAnimations = true;
 LL_monitorRange = 12 * LL_sfxDistance; // Routine pulse

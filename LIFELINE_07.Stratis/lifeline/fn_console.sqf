@@ -144,7 +144,7 @@ while {!isNull _d && {alive player} && {lifeState player != "INCAPACITATED"}} do
         _who ctrlSetText format ["Requested by %1    /    %2",_caller,if (isNull _asset) then {"Unassigned"} else {
             format ["%1    /    assigned by %2",_asset getVariable ["LL_callsign","Local vehicle"],if (isNull _owner) then {"former player"} else {name _owner}]
         }];
-        _route ctrlSetText format ["%1 m from you    /    %2 m to hospital    /    %3",round (player distance _u),round (_u distance LL_hospital),if (_stage != "EVAC") then {"Medic handoff needed"} else {if (!_ground) then {"Unload at hospital"} else {if (_u distance LL_hospital > LL_radius) then {"Awaiting transport"} else {if (count _occupied >= LL_bedCount) then {"Waiting for bed"} else {"Check circulation"}}}}];
+        _route ctrlSetText format ["%1 m from you    /    %2 m to hospital    /    %3",round (player distance _u),round (_u distance LL_hospital),if (_stage != "EVAC") then {"Medic handoff needed"} else {if (!_ground) then {"Park inside hospital to admit"} else {if (_u distance LL_hospital > LL_radius) then {"Awaiting transport"} else {if (count _occupied >= LL_bedCount) then {"Waiting for bed"} else {"Check circulation"}}}}];
         _assign ctrlEnable (_ground && {isNull _asset} && {canMove _v} && {[_v,_rows,-1] call LL_fnc_seats > 0});
         _release setVariable ["LL_asset",_asset];
         _release ctrlEnable (_ground && {!isNull _asset} && {player == _owner || {player getUnitTrait "Medic"} || {driver _asset == player}});

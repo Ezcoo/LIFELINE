@@ -4,6 +4,7 @@ waitUntil {sleep 0.1; !isNull player && {!isNil "LL_board"}};
 [] spawn LL_fnc_cuffAudio;
 LL_showUntil = diag_tickTime + 14;
 LL_nearCargo = [];
+LL_admitCargo = [];
 LL_moving = "";
 waitUntil {sleep 0.1; !isNull findDisplay 46};
 [findDisplay 46,true] call LL_fnc_progress;
@@ -18,14 +19,14 @@ player createDiaryRecord ["Diary",["LIFELINE | Dispatch",
 private _forcedBefore = false;
 private _sprintBefore = false;
 player createDiaryRecord ["Diary",["LIFELINE | Field guide",
-    "At the cones spawn a practice casualty. Aim at them and open Patient chart. Use the Body, Monitor and Defib tabs for instruments. Select Physical exam and press Start. The monitor refreshes every two seconds. BP cycles every 30 seconds. Repeat the exam to update physical findings. Use the tag entries to set priority in dispatch. Close the chart for Request and Prepare MEDEVAC.<br/><br/>Carry or load the patient. Open the chart aboard from the scroll menu. Drivers must park. Unload inside the green circle and admit with circulation. Recovery returns a ticket. Scroll to Case debrief after the field case closes. All physiology and timings are fictional game rules."]];
+    "At the cones spawn a practice casualty. Aim at them and open Patient chart. Use the Body, Monitor and Defib tabs for instruments. Select Physical exam and press Start. The monitor refreshes every two seconds. BP cycles every 30 seconds. Repeat the exam to update physical findings. Use the tag entries to set priority in dispatch. Close the chart for Request and Prepare MEDEVAC.<br/><br/>Carry or load the patient. Open the chart aboard from the scroll menu. Drivers must park. Park inside the green circle. A medic aboard or beside the vehicle can admit a patient with circulation. Recovery returns a ticket. Scroll to Case debrief after the field case closes. All physiology and timings are fictional game rules."]];
 systemChat "LIFELINE  /  Scroll to Medical guide or open GUIDE in the patient chart.";
 player createDiaryRecord ["Diary",["LIFELINE | Meds",
-    "Open MEDS for the shared medication and infusion panel. Select a compound and press Give. Cyan bars show active exposure. A pending amount may still be taking effect. Multiple doses can overlap. Check the monitor and repeat physical exams.<br/><br/>Mount one bag at a time. Select a flow rate, pause or discard. Flow continues through transport. Refill supplies near a crate. Names are real. Levels, timing and interactions use fictional game rules."]];
+    "Open MEDS for the shared medication and infusion panel. Select a compound and press Give. Cyan bars show active exposure. A pending amount may still be taking effect. Multiple doses can overlap. Check the monitor and repeat physical exams.<br/><br/>Mount one bag at a time. Select a flow rate, pause or discard. Flow continues through transport. With finite supplies, refill near a crate. Names are real. Levels, timing and interactions use fictional game rules."]];
 player createDiaryRecord ["Diary",["LIFELINE | Instruments",
     "Open Patient chart and select Body, Monitor or Defib. Body shows the last exam. Choose the patient's left or right limb before local care. Re-examine to refresh.<br/><br/>Connect activates routine beats within 36 metres and warnings within 72 metres, or in the same vehicle. A continuous alarm means no measured pulse. AUTO plays the pulse on all tabs of this chart. ALL keeps nearby pulses audible with charts closed. Alerts take turns and overlap only when their repeat windows are too short. Two repetitions mean warning, three mean critical. Yellow values warn, red values are critical. Visual alerts remain active on MUTE. MUTE silences your monitor and cuff. Monitor audio can be muted separately from the ready tone. Defib shows the charge owner and time left. The simulation uses fictional game signals."]];
 player createDiaryRecord ["Diary",["LIFELINE | Moving patients",
-    "After Prepare MEDEVAC, aim at the AI and hold Drag or Carry. Scroll to Load patient beside a parked vehicle, or Put down patient on clear ground before treatment or admission.<br/><br/>During transport, match the patient number on the case board to the hold action. Passengers can work while moving. The driver or pilot must park on the ground first."]];
+    "After Prepare MEDEVAC, aim at the patient and hold Load patient within 12 m of a parked transport. The ambulance van uses its two stretchers. If farther away, drag or carry closer and scroll to Load patient.<br/><br/>During transport, match the patient number on the case board to the hold action. Passengers can work while moving. The driver or pilot must park on the ground first."]];
 private _bound = objNull;
 private _installed = [];
 private _hadHint = false;
@@ -65,11 +66,12 @@ while {true} do {
             _key params ["_u","_id","_stage","_stable","_observer","_actionObject"];
             if (_key in _keys) then {_keep pushBack _x} else {
                 if (!isNull _actionObject) then {{[_actionObject,_x] call BIS_fnc_holdActionRemove} forEach _ids};
-                if (_off >= 0 && {!isNull _observer}) then {_observer removeAction _off};
+                if (!isNull _observer) then {{_observer removeAction _x} forEach _off};
             };
         } forEach _installed;
         _installed = _keep;
         private _cargo = [];
+        private _admissions = [];
         private _lines = [];
         {
             _x params ["_u","_id","_stage","_until","_stable","_label"];
@@ -86,11 +88,14 @@ while {true} do {
                 private _key = _keys select _forEachIndex;
                 if ((_installed findIf {(_x select 0) isEqualTo _key}) < 0) then {
                     private _ids = if (_u == player) then {[]} else {[_x,_key select 5] call LL_fnc_actions};
-                    private _off = if (_stage == "EVAC") then {[_u,_id,_label] call LL_fnc_transport} else {-1};
+                    private _off = if (_stage == "EVAC") then {[_u,_id,_label] call LL_fnc_transport} else {[]};
                     _installed pushBack [_key,_ids,_off];
                 };
                 private _aboard = vehicle _u != _u;
-                if (_aboard && {player distance vehicle _u < LL_loadRange}) then {_cargo pushBack _id};
+                if (_aboard && {player distance vehicle _u <= LL_loadRange}) then {
+                    _cargo pushBack _id;
+                    if ([player,_u,vehicle _u] call LL_fnc_canAdmitFrom) then {_admissions pushBack _id};
+                };
                 if (diag_tickTime < LL_showUntil || {player distance vehicle _u < 15}) then {
                     private _care = [_x] call LL_fnc_summary;
                     private _status = if (_aboard) then {"IN TRANSIT"} else {if (_stage == "EVAC") then {"EVAC"} else {"DOWN"}};
@@ -100,6 +105,7 @@ while {true} do {
             };
         } forEach _rows;
         LL_nearCargo = _cargo;
+        LL_admitCargo = _admissions;
         if (!dialog && {_lines isNotEqualTo [] || {diag_tickTime < LL_showUntil}}) then {
             private _step = "";
             if (LL_drill) then {
@@ -109,15 +115,17 @@ while {true} do {
                     };
                 };
                 if (_cargo isNotEqualTo []) then {
-                    _step = if (vehicle player == player) then {"Scroll to unload. Leave space on your right."} else {"Scroll for Patient chart. Drivers must park. Unload at the square H."};
+                    _step = if (vehicle player == player) then {"At hospital, admit from the parked vehicle or unload."} else {"Scroll for Patient chart. Drivers must park. Admit from the parked vehicle at the square H."};
                 };
                 if (LL_moving != "") then {_step = "Scroll to load directly or put down the patient."};
                 if (lifeState player == "INCAPACITATED") then {_step = "Awaiting a medic. Use Respawn to give up."};
             };
             private _supplies = "";
             if (player getUnitTrait "Medic") then {
-                private _stock = player getVariable ["LL_stock",LL_supplies];
-                _supplies = format ["\nAirways %1   /   Charges %2   /   FAK %3",_stock select 0,_stock select 1,{_x == "FirstAidKit"} count items player];
+                _supplies = if (LL_unlimitedSupplies) then {"\nUnlimited treatment supplies"} else {
+                    private _stock = player getVariable ["LL_stock",LL_supplies];
+                    format ["\nAirways %1   /   Charges %2   /   FAK %3",_stock select 0,_stock select 1,{_x == "FirstAidKit"} count items player]
+                };
             };
             hintSilent format ["LIFELINE  0.7    /    %1 tickets\nRecovered %2    |    Lost %3%6\nBeds occupied %7 / %8\n\n%4\n%5",_tickets,_saved,_lost,_lines joinString "\n\n",_step,_supplies,count (LL_board select 4),LL_bedCount];
             _hadHint = true;
