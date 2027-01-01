@@ -321,6 +321,7 @@
     [fileExists "body.jpg" && {fileExists "sfx\beat.ogg"} && {isClass (configFile >> "RscPicture")},"panel assets"] call _check;
     private _sim = [101,objNull,"TEST","test",false,-1] call LL_fnc_model;
     private _model = _sim select 13;
+    _model set ["inj",[0.9,0,0,0,0,0]];
     _model set ["limbs",[0.9,0,0.6,0]];
     [_sim,0,serverTime] call LL_fnc_step;
     [_sim,true,true] call LL_fnc_sample;
@@ -341,13 +342,20 @@
     [_bp == (_sim select 6 select 2 select 2),"cuff pressure held"] call _check;
     [_sim,false,true] call LL_fnc_sample;
     [_bp > (_sim select 6 select 2 select 2),"new cuff measurement"] call _check;
+    private _oldExam = _sim select 6 select 7;
+    [_sim select 6 select 1 select 0 != "Unresponsive","responsive before arrest"] call _check;
     _model set ["rhythm","PEA"];
     _sim set [8,true];
     [_sim,0,serverTime] call LL_fnc_step;
     [(_model get "vitals") select 7 > 0 && {(_model get "vitals") select 0 == 0},"electrical activity without pulse"] call _check;
+    [_sim select 6 select 1 select 0 == "Unresponsive" && {_sim select 6 select 12 == "None"} && {_sim select 6 select 7 == _oldExam},"PEA replaces stale response without refreshing exam"] call _check;
     _model set ["reserve",LL_arrestReserve/4];
     [_sim,0,serverTime] call LL_fnc_step;
     [_model get "rhythm" == "ASYS","late arrest"] call _check;
+    [_sim] call LL_fnc_sample;
+    [_sim select 6 select 1 select 0 == "Unresponsive" && {_sim select 6 select 1 select 3 == "No rise"},"asystole monitor preserves unresponsiveness"] call _check;
+    [_sim,true,true] call LL_fnc_sample;
+    [_sim select 6 select 1 select 0 == "Unresponsive" && {_sim select 6 select 12 == "None"},"asystole exam records no pain response"] call _check;
     {
         private _wave = [0.35,0.25,0.34,_x,1,38,1.3,0] call LL_fnc_wave;
         [count _wave == 3 && {(_wave select 1) > 0.7} && {(_wave select 2) > 0.6},_x+" trace"] call _check;

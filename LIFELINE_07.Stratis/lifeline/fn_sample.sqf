@@ -43,7 +43,7 @@ if (_exam) then {
     private _limb = if (_w > 0.25) then {"Bleeding / see map"} else {if (_w > 0) then {"Oozing / see map"} else {"Dry"}};
     _s set [1,[_mental,_skin,_air,_chest,_limb,if (_inj select 4 > 0.4) then {"Scalp bruising"} else {"No obvious wound"}]];
     private _pain = _m get "pain";
-    private _response = if (_mental == "Unresponsive") then {"Unclear"} else {
+    private _response = if (_mental == "Unresponsive") then {"None"} else {
         if (_pain > 55) then {"Strong"} else {if (_pain > 30) then {"Moderate"} else {"Mild"}}
     };
     _s set [12,_response];

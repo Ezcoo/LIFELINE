@@ -6,7 +6,15 @@ Your casualty is aboard your transport. The hospital is up the road. Who is watc
 Learn the full evacuation loop in three guided rescues on Altis. Each call is harder than the last. The instructor checks what your team actually completes, from controlling a bleed to keeping a patient alive en route.
 
 [h2]Live Dispatch[/h2]
-Ready to take calls on your own? Start at the hospital and respond to five randomized incidents. Read the chart, choose your treatments and hold the patient stable for eight seconds before handoff. Keep treating during the drive. Your team earns a rescue when the patient recovers in hospital. Play another shift for a new mix of locations and injuries.
+Stay on duty for as long as your crew wants. Each call comes with a report, a map location and a new patient. Follow the clues at the scene, stabilize the patient and keep treating on the way home.
+
+[list]
+[*][b]Ground[/b] — Respond to roadside calls around Kavala or Altis Airport.
+[*][b]Air Rescue[/b] — Fly 3.5–11 km to a remote landing zone. Watch for green smoke, find the casualty and bring them back to the receiving pad.
+[*][b]Mixed[/b] — Switch between road and air calls in one shift. Fly yourself, bring a teammate or select an AI pilot.
+[/list]
+
+Recoveries count when the hospital bed clears. Compare ground and air saves, losses and your best rescue streak. Between calls you can take the next request or stand down the whole crew.
 
 [h2]Three calls, increasing difficulty[/h2]
 [list]
@@ -18,10 +26,12 @@ Ready to take calls on your own? Start at the hospital and respond to five rando
 [h2]One patient, several medics[/h2]
 [b]Multiple medics can treat the same patient simultaneously.[/b] Connect the monitor while your partner examines the wound. Split airway care and fluids. Drive while another player treats in the cabin. The whole crew shares progress.
 
-Solo? Host a multiplayer game by yourself. Every slot is a medic. Park the vehicle along the route, stay in the driver's seat and select [b]Treat aboard[/b].
+Solo on the road? Select [b]Driver / AI[/b] in Ground or Mixed. Ride as a passenger in the ambulance, HEMTT or Hunter. Order a pickup, load the patient and choose [b]Drive to hospital[/b]. The Kavala ambulance uses lights and siren automatically with an AI driver. At the scene, the siren falls silent while the lights keep flashing. Continue care on the move. You can stop and take the wheel at any time.
+
+Flying solo? Select [b]Pilot / AI[/b] in Air Rescue or Mixed. Board as a passenger and order the pilot to fly to pickup. The pilot waits for your return order. Load the casualty, board and select [b]Fly to hospital[/b]. Use [b]Treat aboard[/b] to keep working on the flight home. Civilian flights return to the rooftop helipad at Kavala Hospital. Solo drivers and manual pilots must park to treat.
 
 [h2]Choose your response team[/h2]
-After loading into the mission, choose a team, select Guided Training or Live Dispatch and press [b]Confirm selection[/b]. The first confirmation sets the team and mode for everyone, including late joiners.
+After loading into the mission, choose a team, select Training, Ground, Air Rescue or Mixed and press [b]Confirm selection[/b]. The first confirmation sets the team and mode for everyone, including late joiners.
 
 [list]
 [*][b]Military • Altis Airport[/b] — Transport patients along the runway to a field hospital. Choose the HEMTT, Ghost Hawk or Hunter. Base game only.
@@ -31,7 +41,7 @@ After loading into the mission, choose a team, select Guided Training or Live Di
 Load directly within 12 metres of a parked vehicle or drag or carry closer. Park inside the hospital circle. A medic aboard or beside the vehicle can admit the patient directly. You can also unload for a handover on foot.
 
 [h2]Start here[/h2]
-Host the Altis mission in multiplayer. In Guided Training, at the orange cones, scroll to [b]Start guided call[/b]. Follow the instructor. Open the in-game medical guide for help. You can retry a lost case without repeating earlier calls.
+Host the Altis mission in multiplayer. In Training, walk to the orange cones and scroll to [b]Start guided call[/b]. Follow the instructor. Open the in-game medical guide for help. You can retry a lost case without repeating earlier calls.
 
 [h2]Build your own evacuation mission[/h2]
 In the full system a wounded player can return to base while an AI carries on the same medical case. This showcase uses AI casualties from the start so the whole team can learn together. Use the base mission to bring the system to your own operation.

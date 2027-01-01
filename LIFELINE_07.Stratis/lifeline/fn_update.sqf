@@ -46,6 +46,7 @@ for "_i" from ((count LL_cases)-1) to 0 step -1 do {
         private _dt = _now - (_row select 3);
         _row set [3,_now];
         _survives = [_row,0 max (_dt min 2),_now] call LL_fnc_step;
+        if (_arrest != (_row select 8)) then {_dirty = true};
         if (!_arrest && {_row select 8} && {!(_row select 6 select 4)}) then {
             ["sfx",["alert",_id,_unit]] remoteExecCall ["LL_fnc_effect",0];
         };

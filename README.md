@@ -12,7 +12,7 @@ Treatment supplies are unlimited by default across Stratis, Guided Training and 
 
 ## Altis showcase
 
-[LIFELINE | First Response](showcase/README.md) is a separate solo and co-op mission. Choose **Guided Training** for three increasingly difficult calls or **Live Dispatch** for a five-call shift with randomized incidents. Multiple medics can treat one patient together. After loading into Altis, choose **Military** for the airport field hospital or **Civilian** for an ambulance run to Kavala Hospital (Laws of War DLC). The first confirmed choice sets the team and mode for the session. [Download the showcase](LIFELINE_Showcase.Altis.pbo) or build it with `node tools/pack.cjs showcase`. For integration in your own scenario, start with the regular mission below.
+[LIFELINE | First Response](showcase/README.md) is a separate solo and co-op mission. Choose **Training** for three increasingly difficult calls. **Ground**, **Air Rescue** and **Mixed** offer open-ended shifts with roadside incidents, long-range helicopter extractions or both. Choose an AI driver or pilot to treat a casualty during the return trip. Mixed shifts let you choose the two roles independently. Civilian flights use Kavala Hospital’s rooftop helipad. Multiple medics can treat one patient together. After loading into Altis, choose **Military** for the airport field hospital or **Civilian** for the ambulance and rescue helicopter based near Kavala Hospital (Laws of War DLC). The first confirmed choice sets the team and mode for the session. [Download the showcase](LIFELINE_Showcase.Altis.pbo) or build it with `node tools/pack.cjs showcase`. For integration in your own scenario, start with the regular mission below.
 
 ## Play your first evacuation
 

@@ -9,7 +9,7 @@ module.exports = (root,name) => {
   fs.cpSync(base,out,{recursive:true});
   const sqf = path.join(out,"lifeline");
   for (const cue of ["step_new.ogg","step_done.ogg"]) fs.copyFileSync(path.join(root,"showcase",cue),path.join(out,"sfx",cue));
-  const modules = ["choose","picker","scenario","route","paramedic","lessons","track","credit","liveTick","liveHUD","courseTick","startLesson","gate","courseBind","coach"];
+  const modules = ["choose","picker","scenario","route","paramedic","lessons","track","credit","liveTick","liveHUD","findSite","scene","receiver","atReceiver","pilot","pilotMenu","flight","driver","driverMenu","driveTick","emergency","duty","task","courseTick","startLesson","gate","courseBind","coach"];
   for (const id of modules) {
     const file = "fn_"+id+".sqf";
     fs.copyFileSync(path.join(root,"showcase",file),path.join(sqf,file));
@@ -37,9 +37,11 @@ module.exports = (root,name) => {
   ]);
   patch("description.ext",[
     ["LIFELINE v0.7",title],
+    // The vanilla ambulance's Siren On/Off actions use this specific JIP function.
+    ["class LL_fnc_request { allowedTargets=2; };","$&\n        class BIS_fnc_setCustomSoundController { allowedTargets=0; jip=1; };"],
     ["class CfgFunctions","class LL_ScenarioPicker : LL_Dispatch { idd=74041; };\nclass CfgFunctions"],
     ["Stratis Air Base | Field care and medical guide","Altis | Choose military medics or civilian paramedics in game"],
-    [/overviewText=.*;/,'overviewText="Guided training or live dispatch at Altis Airport or in Kavala. Military uses the base game. Civilian requires Laws of War DLC.";'],
+    [/overviewText=.*;/,'overviewText="Train or run dynamic road and helicopter rescues across Altis. Military uses the base game. Civilian requires Laws of War DLC.";'],
     ["class config { preInit=1; };","$&\n"+modules.map(id=>"            class "+id+" {};").join("\n")]
   ]);
   patch("config",[
@@ -49,9 +51,10 @@ module.exports = (root,name) => {
   patch("initServer.sqf",[["[] call LL_fnc_server;",'LL_scenario = -1;\npublicVariable "LL_scenario";\n']]);
   patch("initPlayerLocal.sqf",[["[] spawn LL_fnc_client;","[] spawn LL_fnc_picker;"]]);
   patch("request",[
+    ['["_limb",0,[0]]','["_limb",0,[0]],["_ai",false,[false]],["_drive",false,[false]]'],
     [' || {isNil "LL_cases"}',''],
     ['[_actor,_op,_id,_vehicle,_limb] call LL_fnc_handle;',[
-      'if (_op == "selectTeam") exitWith {[_actor,_id,_limb] call LL_fnc_choose};',
+      'if (_op == "selectTeam") exitWith {[_actor,_id,_limb,_ai,_drive] call LL_fnc_choose};',
       'if (isNil "LL_cases" || {LL_scenario < 0}) exitWith {};',
       '$&'
     ].join("\n")]
@@ -61,12 +64,29 @@ module.exports = (root,name) => {
     ['_ctrl drawLine [_loc,LL_hospital,_green];','if (LL_scenario == 0) then {$&};'],
     ['0,"HOSPITAL",2','0,toUpper LL_destination,2']
   ]);
+  for (const id of ["console","dispatchMap","canAdmitFrom","actions"]) {
+    patch(id,[[/\bLL_hospital\b/g,"(call LL_fnc_receiver)"]]);
+  }
+  patch("canAdmitFrom",[["_vehicle distance2D (call LL_fnc_receiver) <= LL_radius","[_vehicle] call LL_fnc_atReceiver"]]);
+  patch("actions",[["_target distance (call LL_fnc_receiver) <= LL_radius","[_target] call LL_fnc_atReceiver"]]);
+  patch("console",[
+    ["_u distance (call LL_fnc_receiver) <= LL_radius","[_u] call LL_fnc_atReceiver"],
+    ["_u distance (call LL_fnc_receiver) > LL_radius","!([_u] call LL_fnc_atReceiver)"],
+    ["toUpper LL_destination",'toUpper (if (LL_live && {LL_airCall}) then {LL_padName} else {LL_destination})'],
+    ["_ground && {isNull _asset}",'$& && {!LL_live || {!LL_airCall} || {_v isKindOf "Helicopter"}}']
+  ]);
+  patch("dispatchMap",[
+    ["if (LL_scenario == 0)", "if (LL_scenario == 0 || {LL_live && {LL_airCall}})"],
+    ["toUpper LL_destination",'toUpper (if (LL_live && {LL_airCall}) then {LL_padName} else {LL_destination})']
+  ]);
   // Use the Altis layout in place of the Stratis layout.
   fs.copyFileSync(path.join(root,"showcase","fn_altisLayout.sqf"),path.join(sqf,"fn_layout.sqf"));
   patch("patient",[['"B_Soldier_F"','(["B_Soldier_F","C_man_1"] select (LL_scenario > 0))']]);
   for(const file of ["publish","update","handle"]) patch(file,[[/\bwest\b/g,"LL_opsSide"]]);
   patch("server",[[/\bwest\b/g,"LL_opsSide"],["LL_cases = [];",'[] call LL_fnc_scenario;\n$&\nLL_course = [0,"ready",0,[],0];\nLL_responders = [];\npublicVariable "LL_course";'],["[] call LL_fnc_publish;",'if (LL_live) then {[true] call LL_fnc_liveTick};\n$&']]);
-  patch("update",[['if (_phase == "EVAC")','if (LL_live || {_phase == "EVAC"})'],["[] call LL_fnc_jobs;","$&\n[] call LL_fnc_courseTick;"]]);
+  patch("update",[
+    ['_survives = [_row,', 'if (LL_live && {!LL_contact} && {_now < LL_graceUntil}) then {_dt = _dt * LL_transitRate};\n        $&'],
+    ['if (_phase == "EVAC")','if (LL_live || {_phase == "EVAC"})'],["[] call LL_fnc_jobs;","$&\n[] call LL_fnc_courseTick;"]]);
   patch("bind",[
     ['if (LL_drill) then {','[_unit] call LL_fnc_paramedic;\n$&'],
     [/    _unit addAction \["<t color='#63E6BE'>LIFELINE  \/  Spawn practice casualty[^]*?\n};/,'    [_unit] call LL_fnc_courseBind;\n};'],
@@ -86,14 +106,20 @@ module.exports = (root,name) => {
     'private _close ='
   ].join("\n")]]);
   patch("handle",[
+    ['{((getPosATL _veh) select 2) > 2}', '{((getPosATL _veh) select 2) > 2 && {!(isTouchingGround _veh && {[_veh] call LL_fnc_atReceiver})}}'],
+    ['_u setPosATL (_actor getPos [1.6,getDir _actor + 90]);','private _exit = _actor getPos [1.6,getDir _actor + 90];\n            if (LL_live && {LL_airCall} && {LL_scenario == 1} && {[_veh] call LL_fnc_atReceiver}) then {_exit = ASLToATL [_exit select 0,_exit select 1,38.55]};\n            _u setPosATL _exit;'],
+    ["_u distance LL_hospital > LL_radius","!([_u] call LL_fnc_atReceiver)"],
     ["private _self =",[
+      'if (_op in ["driverOn","driverOff","driveOut","driveHome","driveStop"]) exitWith {[_actor,_op,_id,_veh] call LL_fnc_driver};',
+      'if (_op in ["pilotOn","pilotOff","flyOut","flyHome"]) exitWith {if (LL_live && {LL_duty >= 2}) then {[_actor,_op,_id] call LL_fnc_pilot}};',
       'if (LL_live && {_op in ["lesson","retry","returnLesson","shuttle"]}) exitWith {};',
+      'if (LL_live && {_op in ["standDown","nextCall","recover"]}) exitWith {[_actor,_op,_id] call LL_fnc_duty};',
       'if (LL_live && {_op == "shift"}) exitWith {if (LL_shift select 1 == "end" && {_id == LL_shift select 2} && {_actor getUnitTrait "Medic"}) then {[true] call LL_fnc_liveTick}};',
       'if (_op in ["lesson","retry"]) exitWith {[_actor,_op,_id] call LL_fnc_startLesson};',
       'if (_op == "returnLesson") exitWith {',
       '    if (vehicle _actor == _actor && {LL_course select 1 != "active" || {"admit" in (LL_course select 3)}}) then {["shuttle",_actor] remoteExecCall ["LL_fnc_effect",owner _actor]};',
       '};',
-      'private _why = [_op,_id] call LL_fnc_gate;',
+      'private _why = [_op,_id,_veh] call LL_fnc_gate;',
       'if (_why != "") exitWith {_why call _tell};',
       'private _self ='
     ].join("\n")],

@@ -153,6 +153,14 @@ _m set ["reserve",_reserve];
 _m set ["external",_external];
 _m set ["vitals",[_hr,round _o,_bp,round (_bp*0.64),_rr,_t toFixed 1,_m get "rhythm",_electrical,_co2,round (_perfusion*100)]];
 _r set [8,_arrest];
+// Invalidate incompatible findings immediately, including between monitor samples.
+// Do not create an exam, refresh its timestamp or infer recovery without reassessment.
+if (_arrest && {_r select 7}) then {
+    private _sample = _r select 6;
+    (_sample select 1) set [0,"Unresponsive"];
+    (_sample select 1) set [3,"No rise"];
+    _sample set [12,"None"];
+};
 _r set [4,!_arrest && {_post < 0.35} && {_brain < 0.3} && {_shock < 0.32} && {_bp >= 88} && {_o >= 90} && {_reserve > 55} && {_loss < 0.04} && {_head < 0.35} && {_t >= 35} && {_stress < 0.24} && {_drive < 9} && {_drug < 0.35} && {_burden < 0.3} && {_excess < 3} && {(_m get "line") isEqualTo []} && {(_m get "pending") findIf {_x > 0.05} < 0} && {_tour findIf {_x >= 0} < 0} && {_m get "rhythm" == "SINUS"} && {_cold < 0.3 || {_warm > 0}}];
 if (_now-(_m get "lastTrace") >= 10) then {
     _m set ["lastTrace",_now];

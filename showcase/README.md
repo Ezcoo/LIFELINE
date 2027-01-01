@@ -6,20 +6,47 @@ A standalone Altis showcase for one to six players. [Playable PBO](../LIFELINE_S
 
 Put the PBO in the host's `MPMissions` folder. Choose **Altis → LIFELINE | First Response** in multiplayer. For a dedicated host the template is `LIFELINE_Showcase.Altis`. All six slots are medics. Start alone or bring a crew. No community mods are required.
 
-After the mission loads, choose **Military** or **Civilian** and select **Guided Training** or **Live Dispatch**. Press **Confirm selection**. The first valid confirmation sets the team and mode for everyone. Late joiners start with the same team. Restart the mission to change routes. Replaying the three calls keeps your current route.
+After the mission loads, choose **Military** or **Civilian** and select **Training**, **Ground**, **Air Rescue** or **Mixed**. Press **Confirm selection**. The first valid confirmation sets the team and mode for everyone. Late joiners start with the same team. Restart the mission to change routes. Replaying the three calls keeps your current route.
 
 | Team | Route | Requirements |
 | --- | --- | --- |
-| Military | Drive northeast along the Altis Airport runway or fly to the field hospital. The fleet includes a HEMTT, Ghost Hawk and Hunter. | Base game |
-| Civilian | Follow the green line on the map from the pickup in Kavala. Enter Kavala Hospital from the west and park in the courtyard at grid 037129. | Laws of War DLC for the ambulance and paramedic outfit |
+| Military | Return to the Altis Airport field hospital by road or to its flight line by air. The fleet includes a HEMTT, Ghost Hawk and Hunter. | Base game |
+| Civilian | Drive the ambulance into Kavala Hospital from the west, or fly the red Hummingbird to the southwest rooftop pad of Kavala Hospital. | Laws of War DLC for the ambulance and paramedic outfit |
 
 ## Live Dispatch
 
-Start at the hospital. After 12 seconds Operations marks the first patient on the map and files a request in MEDEVAC dispatch. Respond to five calls at different sites. Each shift shuffles the locations and injury profiles independently. The simulation runs while you drive. Split the work or handle the shift alone. Vehicle assignment is optional.
+Choose **Ground** for road incidents around your base, **Air Rescue** for helicopter extractions 3.5–11 km from the receiving pad, or **Mixed** to alternate between vehicles. Each group of three Mixed calls includes both types. The first call can be either. Choose **Pilot / AI** on the selection screen to let a pilot fly both legs. **Player** is the default. The pilot choice applies to the whole team. Passengers can treat in flight. A medic flying manually must land to treat.
 
-Examine the patient. The dispatch strip checks eight continuous seconds of circulation, controlled external bleeding, simulated SpO2 of at least 90 and systolic pressure of at least 80. Deterioration resets the clock before handoff. Choose your own treatments. Once clear, hold **Prepare MEDEVAC** and evacuate. Keep treating aboard as needed. These are fictional game rules.
+### Riding with an AI driver
 
-Use **Load patient** directly within 12 metres of a parked transport. The ambulance uses its two stretchers, leaving the other seats for crew. Admit inside the green circle. A patient scores only when the bed clears. Losses advance the shift too. You have 20 seconds between calls. Treatment supplies are unlimited by default. If finite supplies are enabled, restock at the hospital crate. The crew and primary transport retain damage protection. After the fifth result, select **Start new shift** to reset the score and replenish missing tickets.
+The Kavala ambulance uses its built-in emergency lights and siren. The AI switches both on when responding and transporting a patient. At pickup, only the beacons stay on. Hospital arrival, **Stop here**, cancellation and driver dismissal switch both off. An empty trip back is quiet. When driving yourself, use Arma's **Beacons On** and **Siren On** actions independently.
+
+1. Select **Ground** or **Mixed**. Click **Driver** to switch from **Player** to **AI**. In Mixed mode the pilot control is independent. The civilian ambulance, military HEMTT and Hunter support AI driving.
+2. Board as a passenger and scroll to **Drive to pickup**. If another vehicle was assigned in dispatch, release it or use the assigned vehicle. The driver stops short of the scene and waits while you treat and load.
+3. Board the same vehicle and select **Drive to hospital**. Use **Treat aboard** while moving. Once parked in the green circle, admit the patient directly. The driver waits for orders after each leg.
+4. Use **Stop here** to interrupt a trip. Reissue the destination to resume. If Arma cannot find a route or the road is blocked, stop, select **Dismiss AI driver** and drive the remaining distance yourself. Use **Request AI driver** near a parked vehicle with an empty driver seat to switch back.
+
+### Flying with an AI pilot
+
+1. Start **Air Rescue** or **Mixed** and switch the pilot to AI before confirming. You can also use **Request AI pilot** beside a parked helicopter with an empty pilot seat. Use **Dismiss AI pilot** when parked to take over.
+2. In Kavala, use **Hospital lift** on foot to move between the courtyard and rooftop. Air Rescue starts on the roof. Board as a passenger and scroll to **PILOT / Fly to pickup**.
+3. The pilot lands at the marked LZ and waits. Examine, stabilize and prepare the casualty, then load them. Board again before giving the return order.
+4. Choose **PILOT / Fly to hospital** and select **Treat aboard**. The pilot lands at the airport receiving pad or on the southwestern roof of Kavala Hospital. Once stopped, admit directly from the helicopter. Ground calls still use the courtyard in Kavala.
+5. The flight order becomes available again after 30 seconds if you need to retry an approach.
+
+### Working a call
+
+1. Check **Tasks** for the caller's report, map grid and destination. The HUD shows range and bearing. You can hide it from the scroll menu. Operations files a request automatically. Use **MEDEVAC dispatch** to assign someone a vehicle if desired.
+2. On road calls, approach the orange pickup carefully. The casualty is on the road. On air calls, follow the blue LZ marker. Green smoke marks the patient **beside** the landing zone. Look for lamps around the landing area. Check your approach for obstacles.
+3. Examine the patient. The dispatch strip checks eight continuous seconds of circulation, controlled external bleeding, simulated SpO2 of at least 90 and systolic pressure of at least 80. The clock resets if the patient deteriorates before transfer. Choose your treatments. These are fictional game rules.
+4. Hold **Prepare MEDEVAC**. Load directly within 12 metres of a parked transport, or drag or carry closer. The ambulance reserves its two stretchers for patients. Air calls require a helicopter and a patient flight of at least 200 metres. Use **Treat aboard** as needed.
+5. Park in the active green circle. Road calls use the field hospital or Kavala courtyard. Air calls use the marked receiving pad. A medic aboard or beside the parked vehicle can admit directly. The team scores when the bed clears.
+
+### Staying on duty
+
+The shift continues one patient at a time until the crew stands down. Between calls, wait 45 seconds, select **Take next call** or confirm **End shift for crew** twice. A report tracks air and ground recoveries, losses and the longest run of successful rescues. **Start new shift** resets these figures. The dispatch board maintains the mission totals. Progress lasts for the session.
+
+Treatment supplies default to unlimited. With finite supplies enabled, refill near the hospital or flight line. Crew and fleet have damage protection. Stand on foot near base and use **Recover empty fleet at base** to return, repair and refuel stationary, unoccupied, unassigned vehicles. Turn off engines, keep people clear of parking spaces and release assignments first.
 
 ## Guided Training
 
@@ -63,8 +90,14 @@ Run `node tools/pack.cjs showcase` from the repository root. The command prints 
 
 The server publishes `LL_course = [level, state, caseId, completedKeys, contributorCount]`. The case ID survives body swaps. The client presents shared goals. Dispatch, care, transport and recovery are credited on the server. Stethoscope and Trends checks verify access to data, not how the player interprets it.
 
-[fn_liveTick.sqf](fn_liveTick.sqf) publishes `LL_shift = [call, state, caseId, saved, lost, deadline]` on transitions. It uses the same server-owned AI case and handoff as training. The server keeps the shuffled decks and stability timer private. [fn_liveHUD.sqf](fn_liveHUD.sqf) renders the current objective for all clients.
+[fn_liveTick.sqf](fn_liveTick.sqf) publishes `LL_shift = [call, state, caseId, saved, lost, deadline]` on transitions. It uses the same server-owned AI case and handoff as training. [fn_findSite.sqf](fn_findSite.sqf) samples Altis roads or checks slope, terrain objects and water around a proposed landing site. It retries in bounded batches and avoids the last ten sites. [fn_scene.sqf](fn_scene.sqf) owns temporary props and witnesses. The server draws from seven incident templates, varies the injury parameters and sends only the report and navigation data in `LL_incident`. [fn_task.sqf](fn_task.sqf) and [fn_liveHUD.sqf](fn_liveHUD.sqf) reconstruct the current task locally, including for late joiners.
 
-For regression testing append [smokeShowcase.sqf](../tools/smokeShowcase.sqf) on a fresh line in a disposable copy of the generated `initServer.sqf`. Set `LL_testMode = 0;` for military or `LL_testMode = 1;` for civilian training before the appended code. Use 3 for military live dispatch and 4 for civilian live dispatch. Run on an isolated server and check the RPT for `LLCOURSE FINISHED`, failures and script errors. The test accelerates jobs and bed timers. Never publish that test copy.
+Travel time is balanced for solo play. Until a responder comes within 65 m or completes an exam, the simulation advances at 55% speed for up to two minutes on ground calls and 18% for up to six minutes on air calls. The normal simulation resumes at contact or at the limit. The crew spends one ticket per transfer and earns it back on recovery. Dispatch restores a single ticket if necessary to keep an open-ended shift playable. [fn_receiver.sqf](fn_receiver.sqf) supplies the same destination to dispatch and admission checks. Only the showcase uses these rules.
+
+[fn_driver.sqf](fn_driver.sqf) checks vehicle membership, medic access, assignment and patient location before issuing a ground order. [fn_driveTick.sqf](fn_driveTick.sqf) slows the vehicle near the scene, stops on arrival and retries stalled routes. [fn_emergency.sqf](fn_emergency.sqf) changes the van's beacon animation and uses the same sound controller and join-in-progress key as Arma's driver actions. Keep the showcase's BIS_fnc_setCustomSoundController permission in CfgRemoteExec when merging missions. Use [smokeDrive.sqf](../tools/smokeDrive.sqf) in a disposable copy with test mode 14 for the HEMTT, 15 for the ambulance or 16 for the Hunter.
+
+The optional pilot runs in a separate server-owned group. [fn_pilot.sqf](fn_pilot.sqf) validates the crew member, aircraft and case ID. [fn_flight.sqf](fn_flight.sqf) switches from navigation to the native helicopter landing command on approach. The roof has an invisible landing target at the surveyed deck elevation. [fn_atReceiver.sqf](fn_atReceiver.sqf) checks altitude so the street underneath cannot count as a landing.
+
+For regression testing append [smokeShowcase.sqf](../tools/smokeShowcase.sqf) on a fresh line in a disposable copy of the generated `initServer.sqf`. Set `LL_testMode = 0;` for military or `LL_testMode = 1;` for civilian training before the appended code. Use 3 and 4 for ground, 5 and 6 for air or 7 and 8 for mixed. The first number in each pair runs the military variant. Run on an isolated server and check the RPT for `LLCOURSE FINISHED`, failures and script errors. The test accelerates jobs and bed timers and repositions vehicles to simulate movement. Use [smokePilot.sqf](../tools/smokePilot.sqf) instead with 10 for military or 11 for civilian for a short live AI round trip. Never publish a test copy.
 
 For Workshop, open the clean generated mission in Eden, import the legacy mission if prompted and save a separate editor copy. Test hosted solo and with a second player. Use the supplied listing text and existing square logo. Confirm the GitHub link is public and the bundled assets are cleared for redistribution before publishing. Keep the same Workshop item for future updates.

@@ -24,8 +24,14 @@ if (LL_scenario == 1) then {
     LL_cones = [[14397,16100,0],[14403,16100,0],[14888,16595,0],[14895,16588,0]];
     LL_road = [];
 };
+// Kavala's painted H is on the raised deck of the southwest wing.
+// Use ASL for the level roof and convert once for the layout's ATL positions.
+LL_pad = [[14855,16575,0],ASLToATL [3733,12976,38.52]] select LL_scenario;
+LL_roofDoor = ASLToATL [3744,12975,37.95];
+LL_padName = ["Air medical pad","Kavala Hospital roof"] select LL_scenario;
 if (LL_live) then {
     LL_spawn = [[14900,16588,0],[3729,13006,0]] select LL_scenario;
+    if (LL_duty == 2) then {LL_spawn = [LL_pad vectorAdd [0,-13,0],LL_roofDoor] select LL_scenario};
     LL_vehiclePos = [[14894,16593,0],[3732,12996,0]] select LL_scenario;
     LL_vehicleDir = [225,270] select LL_scenario;
     LL_depots deleteAt 0;

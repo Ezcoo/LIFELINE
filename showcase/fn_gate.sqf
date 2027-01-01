@@ -1,8 +1,10 @@
 // Preserve player choice within each phase. Block only transitions that
 // could skip an objective or make it impossible to complete later.
-params ["_op","_id"];
+params ["_op","_id",["_asset",objNull]];
 if (_op in ["hit","exercise","drill","arrestDrill"]) exitWith {"Use Start guided call at the cones."};
 if (LL_live) exitWith {
+    if (LL_airCall && {_op in ["load","loadMoving","assign"]} && {!(_asset isKindOf "Helicopter")}) exitWith {"Air rescue requires a helicopter. Select one in dispatch."};
+    if (LL_airCall && {_op == "admit"} && {!LL_flown}) exitWith {"Fly the patient to the marked receiving pad first."};
     if (_op != "convert") exitWith {""};
     if (LL_shift select 2 != _id || {LL_shift select 1 != "clear"}) exitWith {"Examine and stabilize before handoff. Check the dispatch strip."};
     ""

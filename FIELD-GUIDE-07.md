@@ -158,3 +158,7 @@ The patient's line, pending and active levels, and delivery totals persist throu
 ## Mission authors
 
 Build with `node tools/pack.cjs 07`. Install `LIFELINE_07.Stratis.pbo` in Arma 3's `MPMissions`. Keep `tools/smoke07.sqf` outside the release. Tune stock, uptake, clearance, bag capacity and flow in `lifeline/fn_config.sqf`. The simulation runs in `fn_kinetics.sqf` and `fn_step.sqf`. The panel is in `fn_pharmacy.sqf`. The diagnostic pages use fn_diagnostics.sqf, fn_plot.sqf and fn_acoustic.sqf. The three original stethoscope effects are bundled. The optional offline generator tools/scope07.cs uses the Windows Audacity sndfile library and is unnecessary for play.
+
+## Responsiveness during arrest
+
+If you have already examined a patient, cardiac arrest immediately changes the chart to **Unresponsive**, **No rise** and **Pain response / None**. The previous exam time stays visible. Repeat the physical exam after circulation returns to reassess the patient.

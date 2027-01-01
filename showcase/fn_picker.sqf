@@ -30,8 +30,8 @@ while {LL_scenario < 0} do {
         ["RscText",-1,0,0,1.16,0.88,"",0.03,_white,_navy] call _make;
         ["RscText",-1,0,0,1.16,0.008,"",0.03,_white,_mint] call _make;
         ["RscText",-1,0.04,0.036,1.08,0.044,"LIFELINE    /    FIRST RESPONSE                                      ALTIS     +     1 - 6 PLAYERS",0.026,_mint] call _make;
-        ["RscText",-1,0.036,0.085,1.08,0.078,"Choose your response team",0.055,_white] call _make;
-        ["RscText",-1,0.04,0.166,1.08,0.048,"Choose a team and mode for everyone. Play solo or share patient care.",0.028,_muted] call _make;
+        ["RscText",-1,0.036,0.085,1.08,0.078,"Choose your team and shift",0.055,_white] call _make;
+        ["RscText",-1,0.04,0.166,1.08,0.048,"First confirmation sets the team and mode for everyone.",0.028,_muted] call _make;
         {
             _x params ["_label","_location","_kit","_note"];
             private _i = _forEachIndex;
@@ -51,14 +51,23 @@ while {LL_scenario < 0} do {
             ["CIVILIAN","Kavala Hospital","Paramedics  /  Ambulance van","Requires Laws of War DLC"]
         ];
         {
-            private _b = ["RscButton",130+_forEachIndex,0.04+0.55*_forEachIndex,0.566,0.53,0.068,_x,0.029,_white,_panel] call _make;
+            private _b = ["RscButton",130+_forEachIndex,0.04+0.273*_forEachIndex,0.566,0.261,0.068,_x,0.029,_white,_panel] call _make;
             _b ctrlAddEventHandler ["ButtonClick",{
                 private _c = _this select 0;
                 (ctrlParent _c) setVariable ["LL_mode",ctrlIDC _c-130];
             }];
-        } forEach ["GUIDED TRAINING","LIVE DISPATCH"];
+        } forEach ["TRAINING","GROUND","AIR RESCUE","MIXED"];
         private _info = ["RscText",-1,0.04,0.646,1.08,0.047,"",0.025,_muted] call _make;
-        ["RscText",-1,0.04,0.71,0.64,0.05,"The first confirmation sets the mission for everyone.",0.026,_muted] call _make;
+        private _pilot = ["RscButton",140,0.367,0.704,0.313,0.06,"PILOT    /    PLAYER",0.028,_white,_panel] call _make;
+        _pilot ctrlAddEventHandler ["ButtonClick",{
+            private _d = ctrlParent (_this select 0);
+            _d setVariable ["LL_ai",!(_d getVariable ["LL_ai",false])];
+        }];
+        private _driver = ["RscButton",141,0.04,0.704,0.313,0.06,"DRIVER / PLAYER",0.028,_white,_panel] call _make;
+        _driver ctrlAddEventHandler ["ButtonClick",{
+            private _d = ctrlParent (_this select 0);
+            _d setVariable ["LL_driveAI",!(_d getVariable ["LL_driveAI",false])];
+        }];
         private _status = ["RscText",-1,0.04,0.767,0.64,0.05,"Select Military or Civilian above.",0.027,_mint] call _make;
         private _ok = ["RscButton",120,0.695,0.718,0.425,0.095,"CONFIRM SELECTION",0.03,_mint,_panel] call _make;
         _ok ctrlEnable false;
@@ -69,7 +78,7 @@ while {LL_scenario < 0} do {
             if (_choice in [0,1] && {LL_scenario < 0}) then {
                 _button ctrlEnable false;
                 _d setVariable ["LL_sent",diag_tickTime];
-                [player,"selectTeam",_choice,objNull,_d getVariable ["LL_mode",0]] remoteExecCall ["LL_fnc_request",2];
+                [player,"selectTeam",_choice,objNull,_d getVariable ["LL_mode",0],_d getVariable ["LL_ai",false],_d getVariable ["LL_driveAI",false]] remoteExecCall ["LL_fnc_request",2];
             };
         }];
         while {!isNull _d && {LL_scenario < 0}} do {
@@ -78,9 +87,17 @@ while {LL_scenario < 0} do {
             {
                 private _b = _d displayCtrl (130+_forEachIndex);
                 _b ctrlSetTextColor ([_white,_mint] select (_mode == _forEachIndex));
-                _b ctrlSetText ((["","[ SELECTED ]    "] select (_mode == _forEachIndex))+_x);
-            } forEach ["GUIDED TRAINING","LIVE DISPATCH"];
-            _info ctrlSetText (["Three guided calls of increasing difficulty. Follow the instructor.","Five random calls. Respond from base, stabilize and evacuate without coaching."] select _mode);
+                _b ctrlSetText ((["",">  "] select (_mode == _forEachIndex))+_x);
+            } forEach ["TRAINING","GROUND","AIR RESCUE","MIXED"];
+            _driver ctrlShow (_mode in [1,3]);
+            private _drive = _d getVariable ["LL_driveAI",false];
+            _driver ctrlSetText (["DRIVER  /  PLAYER","DRIVER  /  AI"] select _drive);
+            _driver ctrlSetTextColor ([_white,_mint] select _drive);
+            _pilot ctrlShow (_mode >= 2);
+            private _ai = _d getVariable ["LL_ai",false];
+            _pilot ctrlSetText (["PILOT  /  PLAYER","PILOT  /  AI"] select _ai);
+            _pilot ctrlSetTextColor ([_white,_mint] select _ai);
+            _info ctrlSetText (["Three guided calls of increasing difficulty. Follow the instructor.","Road calls near base. Click DRIVER to switch between player and AI.","Long-range rescue. Click PILOT to switch between player and AI.","Road and air calls. Click DRIVER and PILOT to choose each separately."] select _mode);
             private _sent = diag_tickTime-(_d getVariable ["LL_sent",-10]) < 3;
             {
                 private _on = _choice == _forEachIndex;
@@ -97,10 +114,10 @@ while {LL_scenario < 0} do {
     };
     uiSleep 0.15;
 };
-waitUntil {uiSleep 0.1; !isNil "LL_live" && {!isNil "LL_board"} && {!isNil "LL_course"} && {LL_scenario == 0 || {!isNil "LL_paramedics" && {!isNull LL_paramedics}}}};
+waitUntil {uiSleep 0.1; !isNil "LL_duty" && {!isNil "LL_live"} && {!isNil "LL_board"} && {!isNil "LL_course"} && {LL_scenario == 0 || {!isNil "LL_paramedics" && {!isNull LL_paramedics}}}};
 [] call LL_fnc_route;
 private _slot = player getVariable ["LL_slot",0];
 player setPosATL (LL_spawn vectorAdd [((_slot mod 3)-1)*1.6,2*floor (_slot/3),0]);
-player setDir (player getDir LL_vehiclePos);
+player setDir (player getDir (if (LL_duty == 2) then {LL_pad} else {LL_vehiclePos}));
 systemChat format ["LIFELINE   /   %1   /   %2",LL_unitName,LL_destination];
 [] spawn LL_fnc_client;

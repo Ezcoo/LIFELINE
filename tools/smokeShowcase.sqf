@@ -11,17 +11,19 @@
     [LL_scenario == -1 && {isNil "LL_cases"},"reject obsolete option"] call _check;
     private _test = missionNamespace getVariable ["LL_testMode",1];
     private _live = _test >= 3;
-    private _selection = _test-([0,3] select _live);
-    [_med,_selection,2] call LL_fnc_choose;
+    private _selection = if (_live) then {(_test-3) mod 2} else {_test};
+    private _mode = if (_live) then {1+floor ((_test-3)/2)} else {0};
+    [_med,_selection,4] call LL_fnc_choose;
     [LL_scenario == -1,"reject invalid mode"] call _check;
-    [_med,_selection,[0,1] select _live] call LL_fnc_choose;
+    [_med,_selection,_mode] call LL_fnc_choose;
     private _asset = LL_fleet select 0;
+    [isNull driver _asset && {!LL_withDriver} && {!LL_withPilot},"manual transport default"] call _check;
     [_buddy,1-_selection] call LL_fnc_choose;
     [LL_scenario == _selection && {LL_fleet select 0 == _asset},"first confirmation wins"] call _check;
-    [markerPos "ll_hospital" distance2D LL_hospital < 1 && {LL_spawn distance LL_pickup < 20 && {LL_live == _live}},"route markers"] call _check;
+    [markerPos "ll_hospital" distance2D LL_hospital < 1 && {LL_spawn distance (if (_live) then {call LL_fnc_receiver} else {LL_pickup}) < 20 && {LL_live == _live}},"route markers"] call _check;
     if (_selection == 1) then {
         [count (nearestObjects [LL_hospital,["Land_Hospital_main_F"],40]) == 1 && {LL_hospital distance2D [3737,12996,0] < 1},"Kavala hospital courtyard"] call _check;
-        [count (nearestObjects [LL_hospital,["Land_Medevac_house_V1_F","Land_Medevac_HQ_V1_F"],100]) == 0 && {count LL_fleet == 1},"no military field hospital"] call _check;
+        [count (nearestObjects [LL_hospital,["Land_Medevac_house_V1_F","Land_Medevac_HQ_V1_F"],100]) == 0 && {count LL_fleet == ([1,2] select (_mode >= 2))},"no military field hospital"] call _check;
         [count markerPolyline "ll_kavala_route" == count LL_road && {_live || {isOnRoad LL_vehiclePos}},"ambulance road and map route"] call _check;
     } else {
         [count (nearestObjects [LL_hospital,["Land_Medevac_house_V1_F","Land_Medevac_HQ_V1_F"],40]) == 2 && {count LL_fleet == 3},"airport field hospital"] call _check;
@@ -52,16 +54,34 @@
     };
     diag_log format ["LLCOURSE addons %1 flags %2",configSourceAddonList (configFile >> "CfgVehicles" >> "B_medic_F"),["A3_Characters_F","A3_Characters_F_BLUFOR","A3_Map_Altis"] apply {isClass (configFile >> "CfgPatches" >> _x)}];
     if (_live) exitWith {
+        if (_mode in [1,3]) then {[_med] call LL_fnc_driverMenu};
+        LL_testMedic = _med;
+        LL_crew = {[LL_testMedic]};
         [_med,"lesson",0] call LL_fnc_handle;
         [LL_cases isEqualTo [] && {LL_shift select 1 == "ready"},"no training in live"] call _check;
+        if (_mode >= 2 && {_selection == 1}) then {
+            diag_log format ["AIRPROBE textures %1",getObjectTextures (LL_fleet select 1)];
+        };
         private _sites = [];
-        for "_i" from 1 to 5 do {
+        private _types = [];
+        for "_i" from 1 to 9 do {
             isNil {LL_shift set [5,0]; [] call LL_fnc_update; nil};
+            waitUntil {sleep 0.1; LL_cases isNotEqualTo []};
+            _types pushBackUnique LL_airCall;
+            if (LL_airCall) then {_asset = LL_fleet select 1} else {_asset = LL_fleet select 0};
             private _r = LL_cases select 0;
             private _id = _r select 1;
             private _site = markerPos "ll_pickup";
             _sites pushBackUnique _site;
             [LL_shift select 1 == "respond" && {count (_r select 12) == 3} && {_site distance2D (_r select 0) < 1},"incident dispatch"] call _check;
+            diag_log format ["LLCOURSE SITE %1 air %2 site %3",LL_incident select 1,LL_airCall,_site];
+            [LL_airCall == (markerAlpha "ll_admission" == 0),"receiving area"] call _check;
+            [LL_scene isNotEqualTo [] && {LL_scene findIf {isNull _x} < 0},"scene built"] call _check;
+            if (LL_airCall) then {
+                [_site distance2D LL_pad > 3400 && {markerPos "ll_lz" distance2D _site < 19} && {_asset isKindOf "Helicopter"} && {count ([_asset] call LL_fnc_cargoSlots) > 0},"aircraft and remote LZ"] call _check;
+            };
+            ["respond",_id,"Test objective",_med] call LL_fnc_task;
+            [!isNull (_med getVariable ["LL_activeTask",taskNull]),"task created"] call _check;
             if (_i == 1) then {
                 _med setPosATL (_site vectorAdd [0,2,0]);
                 _med addItem "FirstAidKit";
@@ -71,6 +91,7 @@
                 _m set ["limbs",[0.45,0,0,0]];
                 _m set ["oxygen",96];
                 sleep 2.2;
+                [LL_contact && {!LL_airCall || {LL_signalled}},"approach detected"] call _check;
                 ["examine"] call _do;
                 [] call LL_fnc_update;
                 diag_log format ["LLCOURSE exam %1 %2 %3 %4 %5",_site,LL_shift,_r select 7,_m get "vitals",_m get "external"];
@@ -83,19 +104,44 @@
                 [] call LL_fnc_update;
                 [LL_shift select 1 == "clear","clearance"] call _check;
                 [_med,"convert",_id] call LL_fnc_handle;
-                _asset setPosATL (_site vectorAdd [6,0,0]);
+                if (LL_airCall) then {
+                    [_med,"load",_id,LL_fleet select 0] call LL_fnc_handle;
+                    [vehicle (_r select 0) == (_r select 0) && {(["admit",_id] call LL_fnc_gate) != ""},"requires flight"] call _check;
+                    _asset setPosATL (markerPos "ll_lz");
+                    (_r select 0) setPosATL ((markerPos "ll_lz") vectorAdd [6,0,0]);
+                    _med setPosATL ((markerPos "ll_lz") vectorAdd [7,0,0]);
+                } else {
+                    private _kit = LL_scene select (LL_scene findIf {typeOf _x == "Land_FirstAidKit_01_open_F"});
+                    _asset setDir (getDir _kit + 180);
+                    _asset setPosATL (_site getPos [8,getDir _asset]);
+                };
                 sleep 1.5;
                 [_med,"load",_id,_asset] call LL_fnc_handle;
+                [] call LL_fnc_update;
+                diag_log format ["AIRPROBE load %1 %2 %3 %4 %5 %6",LL_shift,_med distance (_r select 0),getPosATL _asset,vehicle (_r select 0),speed _asset,_r select 2];
                 [vehicle (_r select 0) == _asset && {LL_shift select 1 == "transport"},"live transport"] call _check;
                 _med moveInDriver _asset;
-                _asset setPosATL LL_hospital;
+                ["transport",_id,"Return",_med] call LL_fnc_task;
+                if (LL_airCall) then {
+                    _asset setPosATL (_site vectorAdd [0,0,50]);
+                    sleep 0.25;
+                    [] call LL_fnc_update;
+                    _asset setPosATL (_site vectorAdd [300,0,50]);
+                    [] call LL_fnc_update;
+                    diag_log format ["AIRPROBE fly %1 %2 %3 %4",LL_takeoff,LL_flown,isTouchingGround _asset,getPosATL _asset];
+                    [LL_flown,"patient carried in flight"] call _check;
+                };
+                _asset setVelocity [0,0,0];
+                _asset setPosATL (call LL_fnc_receiver);
                 sleep 1.5;
+                diag_log format ["AIRPROBE admit %1 %2 %3 %4 %5",getPosATL _asset,isTouchingGround _asset,vectorMagnitude velocity _asset,driver _asset,[_med,_r select 0,_asset] call LL_fnc_canAdmitFrom];
                 [_med,"admit",_id,_asset] call LL_fnc_handle;
                 [] call LL_fnc_update;
                 [LL_shift select 1 == "bed" && {LL_shift select 3 == 0},"pending admission"] call _check;
                 moveOut _med;
                 if (LL_beds isNotEqualTo []) then {(LL_beds select 0) set [2,0]};
                 [] call LL_fnc_update;
+                ["saved",_id,"Recovered",_med] call LL_fnc_task;
                 [LL_shift select 1 == "saved" && {LL_shift select 3 == 1},"recovery scored"] call _check;
             } else {
                 (_r select 13) set ["reserve",-5];
@@ -103,7 +149,13 @@
                 [] call LL_fnc_update;
             };
         };
-        [count _sites == 5 && {LL_shift select 1 == "end"} && {LL_shift select 4 == 4} && {LL_lost == 4},"unique locations and shift results"] call _check;
+        [LL_shift select 1 == "lost" && {LL_scene isEqualTo []} && {LL_stats select 3 == 1},"cleanup and ongoing duty"] call _check;
+        [count _types == ([1,2] select (_mode == 3)),"dispatch mix"] call _check;
+        _med setPosATL (LL_hospital vectorAdd [0,9,0]);
+        [_med,"recover",LL_shift select 2] call LL_fnc_handle;
+        [LL_fleet findIf {isNull _x} < 0,"fleet recovery"] call _check;
+        [_med,"standDown",LL_shift select 2] call LL_fnc_handle;
+        [count _sites == 9 && {LL_shift select 1 == "end"} && {LL_shift select 4 == 8} && {LL_lost == 8},"unique locations and shift results"] call _check;
         [_med,"shift",LL_shift select 2] call LL_fnc_handle;
         [LL_shift select 1 == "ready" && {LL_shift select 3 == 0},"restart shift"] call _check;
         diag_log "LLCOURSE FINISHED";
