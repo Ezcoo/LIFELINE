@@ -87,6 +87,11 @@ module.exports = (root,name) => {
   patch("update",[
     ['_survives = [_row,', 'if (LL_live && {!LL_contact} && {_now < LL_graceUntil}) then {_dt = _dt * LL_transitRate};\n        $&'],
     ['if (_phase == "EVAC")','if (LL_live || {_phase == "EVAC"})'],["[] call LL_fnc_jobs;","$&\n[] call LL_fnc_courseTick;"]]);
+  // Attached even with collision disabled, a local medical prop makes the AI
+  // climb vertically on a hosted server. Let the usual cleanup stow the props.
+  patch("equipment",[
+    ['if (_items isNotEqualTo []) then {','if (_aboard && {_vehicle isKindOf "Helicopter"} && {!isNull (_vehicle getVariable ["LL_pilot",objNull])}) then {_items = []};\n        $&']
+  ]);
   patch("bind",[
     ['if (LL_drill) then {','[_unit] call LL_fnc_paramedic;\n$&'],
     [/    _unit addAction \["<t color='#63E6BE'>LIFELINE  \/  Spawn practice casualty[^]*?\n};/,'    [_unit] call LL_fnc_courseBind;\n};'],
