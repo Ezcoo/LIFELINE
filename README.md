@@ -10,6 +10,10 @@ The mission runs entirely in SQF with packaged sounds and artwork. No ACE, KAT, 
 
 Treatment supplies are unlimited by default across Stratis, Guided Training and Live Dispatch. To use finite inventory, set `LL_unlimitedSupplies = false;` in [fn_config.sqf](LIFELINE_07.Stratis/lifeline/fn_config.sqf) and rebuild the mission. In finite mode, `LL_supplies` defines each medic's stock and pressure dressings consume First Aid Kits.
 
+## Add LIFELINE to your own mission
+
+[Follow the three-step vanilla guide](VANILLA.md) or [download the integration kit](LIFELINE-Vanilla.zip). Place two markers, a playable medic and a transport in Eden, then copy the files beside your mission.sqm. The kit supports BLUFOR co-op on any terrain.
+
 ## Altis showcase
 
 [LIFELINE | First Response](showcase/README.md) is a separate solo and co-op mission. Choose **Training** for three increasingly difficult calls. **Ground**, **Air Rescue** and **Mixed** offer open-ended shifts with roadside incidents, long-range helicopter extractions or both. Choose an AI driver or pilot to treat a casualty during the return trip. Mixed shifts let you choose the two roles independently. Civilian flights use Kavala Hospital’s rooftop helipad. Multiple medics can treat one patient together. After loading into Altis, choose **Military** for the airport field hospital or **Civilian** for the ambulance and rescue helicopter based near Kavala Hospital (Laws of War DLC). The first confirmed choice sets the team and mode for the session. [Download the showcase](LIFELINE_Showcase.Altis.pbo) or build it with `node tools/pack.cjs showcase`. For integration in your own scenario, start with the regular mission below.
