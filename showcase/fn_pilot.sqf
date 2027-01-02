@@ -21,6 +21,7 @@ if (_op == "pilotOn") exitWith {
     _p assignAsDriver _h;
     _p moveInDriver _h;
     if (driver _h != _p) exitWith {deleteVehicle _p; "Pilot seat unavailable." call _tell};
+    _p disableAI "MOVE";
     _h setVariable ["LL_pilot",_p,true];
     "Pilot standing by. Board as a passenger to give flight orders." call _tell;
 };
@@ -41,6 +42,7 @@ if (_home && {_active && {!_loaded}}) exitWith {"Load the patient before departi
 private _pad = if (_home) then {LL_homePad} else {LL_landing};
 if (isNull _pad || {_parked && {_h distance2D _pad < 12}}) exitWith {"Already at the pad or no destination." call _tell};
 if (_h getVariable ["LL_leg",""] != "" && {serverTime < (_h getVariable ["LL_retry",0])}) exitWith {"Flight already underway." call _tell};
+_pilot enableAI "MOVE";
 _h flyInHeight 105;
 _h land "NONE";
 // A parked AI cancels a landing request before its engine starts.
@@ -49,6 +51,7 @@ _h engineOn true;
 _pilot doMove getPosATL _pad;
 _h setVariable ["LL_targetPad",_pad];
 _h setVariable ["LL_approach",0];
+_h setVariable ["LL_progress",[_h distance2D _pad,serverTime]];
 _h setVariable ["LL_leg",_op,true];
 _h setVariable ["LL_retry",serverTime+30,true];
 _h setVariable ["LL_goal",getPosASL _pad];
